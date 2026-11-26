@@ -433,7 +433,8 @@ const TEACHER_EMAIL=BOARD?'':'snv.teacher@gmail.com';
 const TITLE='Подібні трикутники';
 /* Google Таблиця: сюди вставити адресу веб-застосунку Apps Script (закінчується на /exec). Порожньо = запис у таблицю вимкнено.
    Кожен тренажер пише на свій аркуш (назва аркуша = назва тренажера). */
-const SHEET_URL=BOARD?'':'';
+const SHEET_URL=BOARD?'':'https://script.google.com/macros/s/AKfycbze1NGMMujD03c8T5qd3b3QARFbema0fyC4_Ypn615L7og_-gpq0YaF-ZvbSLh3safM/exec';
+const SHEET_TOKEN='7b3f9c21e5a84d06';
 const KEY='sim8-';
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -935,7 +936,7 @@ function drawEx(){if(EX.done)return drawExRes();const t=EX.tasks[EX.i],box=$('ex
 function exFinish(){let total=0;EX.tasks.forEach(t=>{const r=judge(t);
     if(t.inputs){t.got=r.ok?t.pts:(r.got>0&&t.pts>1?1:0);t.marks=r.marks}else t.got=r.ok?t.pts:0;
     t.res=t.got===t.pts?'ok':t.got?'part':'no';total+=t.got});
-  EX.score=total;EX.done=true;EX.min=Math.max(1,Math.round((Date.now()-EX.t0)/60000));award(total,true);EX.mail=!TEACHER_EMAIL?'off':location.protocol==='file:'?'local':'sending';drawExRes();window.scrollTo(0,0);mailRes();sheetRes()}
+  EX.score=total;EX.done=true;EX.min=Math.max(1,Math.round((Date.now()-EX.t0)/60000));award(total,true);EX.mail=!TEACHER_EMAIL?'off':location.protocol==='file:'?'local':'sending';drawExRes();window.scrollTo(0,0);if(SHEET_URL)sheetRes();else mailRes()}
 /* перевірка на вихід з тренажера під час тестування */
 const outTxt=()=>EX.out?`${EX.out} ${plural(EX.out,'раз','рази','разів')}, разом ${EX.outS} с`:'немає';
 let outAt=0;
@@ -947,10 +948,21 @@ function backIn(){if(!outAt)return;const sec=Math.max(1,Math.round((Date.now()-o
 document.addEventListener('visibilitychange',()=>{document.hidden?goneOut():backIn()});
 window.addEventListener('blur',goneOut);window.addEventListener('focus',backIn);
 window.addEventListener('beforeunload',e=>{if(exActive()){e.preventDefault();e.returnValue=''}});
-function sheetRes(){if(!SHEET_URL||location.protocol==='file:')return;const s=EX.score,bad=badList();
-  const head=['Дата','Учень','Клас','Бали (з 12)','Оцінка','Час, хв','Виходи з тренажера','Помилки',...EX.tasks.map((t,i)=>`№${i+1} ${TYP[t.type]}`)];
-  const row=[new Date().toLocaleString('uk-UA'),STUD.n,STUD.c||'',s,gradeOf(s),EX.min,outTxt(),bad.length?bad.join('; '):'немає',...EX.tasks.map(t=>`${t.got}/${t.pts}`)];
-  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sheet:TITLE,head,row})}).catch(()=>{})}catch(e){}}
+/* результат у Google Таблицю (окремий аркуш = назва тренажера) + копія на пошту робить скрипт таблиці */
+async function sheetRes(){if(EX.mail!=='sending')return;const s=EX.score,grade=gradeOf(s),bad=badList(),ua=navigator.userAgent,who=STUD.n+(STUD.c?', '+STUD.c:'');
+  let names=[],tries=[];try{names=JSON.parse(localStorage.getItem(KEY+'names')||'[]');tries=JSON.parse(localStorage.getItem(KEY+'tries')||'[]')}catch(e){}
+  const others=names.filter(x=>x.toLowerCase()!==STUD.n.toLowerCase()),prev=tries.length?tries.map(x=>`${x.d} ${x.n}: ${x.s} з 12`).join('; '):'немає';
+  try{if(!names.some(x=>x.toLowerCase()===STUD.n.toLowerCase()))names.push(STUD.n);tries.push({d:new Date().toLocaleString('uk-UA'),n:STUD.n,s});
+    localStorage.setItem(KEY+'names',JSON.stringify(names.slice(-20)));localStorage.setItem(KEY+'tries',JSON.stringify(tries.slice(-10)))}catch(e){}
+  let ip='';try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),3000);ip=(await (await fetch('https://api.ipify.org?format=json',{signal:c.signal})).json()).ip||'';clearTimeout(tm)}catch(e){}
+  const dev=(/Mobi|Android|iPhone|iPad/i.test(ua)?'Телефон/планшет':"Комп'ютер")+' · '+((ua.match(/Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|CrOS|Linux/)||['?'])[0])+' · '+((ua.match(/(Edg|OPR|SamsungBrowser|Firefox|Chrome)\/[\d.]+/)||ua.match(/Version\/[\d.]+.*Safari/)||['?'])[0]);
+  const data={'Учень':who,'Оцінка':`${grade} з 12`,'Бали (з 15)':`${s} з 12`,'Час виконання':`${EX.min} хв; виходи з тренажера: ${outTxt()}`,
+    'Завдання':EX.tasks.map((t,i)=>`№${i+1} ${TYP[t.type]} ${t.got}/${t.pts}`).join('; '),'Пристрій':dev,'Інші імена на цьому пристрої':others.join(', ')||'немає',
+    'Попередні спроби на пристрої':prev,'IP-адреса':ip,'Помилки':bad.length?bad.join('; '):'немає','Виходи з тренажера':outTxt()};
+  try{const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:SHEET_TOKEN,sheet:TITLE,test:`${TITLE}, 8 клас`,data})});
+    const j=await r.json().catch(()=>({}));EX.mail=j.ok?'ok':'fail'}
+  catch(e){EX.mail='fail'}
+  if($('mailSt'))$('mailSt').innerHTML=mailStHTML()}
 function revLine(t){if(t.res==='ok')return t.sol;
   let mine;if(t.inputs)mine=t.inputs.map((x,j)=>x.l+' = '+(esc(t.vals[j].trim())||'—')).join('; ');
   else if(t.pk)mine=t.selPts.length<t.pk.need?'побудову не завершено':conMsg(t);
