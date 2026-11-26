@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2747a8">
+<title>Подібні трикутники: тренажер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --fg:#1b2333; --muted:#5b6578; --line:#d3d9e4; --grid:#e3eaf5;
+  --ink:#2747a8; --ink-soft:#e6ecfa;
+  --f1:#d4520f; --f1-soft:#fde9dc; --f2:#0a7d6c; --f2-soft:#d9f2ee;
+  --ok:#1f8a4c; --ok-soft:#dff1e6; --bad:#c2312d; --bad-soft:#f9e0de; --gold:#c98a00; --gold-soft:#fbf0d3;
+  --display:"Rubik","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151d; --surface:#1a202b; --fg:#e7ebf3; --muted:#a2acbd; --line:#2e3646; --grid:#242c3a;
+  --ink:#8fa8ff; --ink-soft:#212b45;
+  --f1:#ff9a5c; --f1-soft:#3c2618; --f2:#4fd1bc; --f2-soft:#163632;
+  --ok:#5ccb8b; --ok-soft:#183626; --bad:#ff7d72; --bad-soft:#3e1f1d; --gold:#ffc94d; --gold-soft:#3a2f12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151d; --surface:#1a202b; --fg:#e7ebf3; --muted:#a2acbd; --line:#2e3646; --grid:#242c3a;
+  --ink:#8fa8ff; --ink-soft:#212b45;
+  --f1:#ff9a5c; --f1-soft:#3c2618; --f2:#4fd1bc; --f2-soft:#163632;
+  --ok:#5ccb8b; --ok-soft:#183626; --bad:#ff7d72; --bad-soft:#3e1f1d; --gold:#ffc94d; --gold-soft:#3a2f12; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.5;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:22px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+header h1{font-family:var(--display);font-weight:700;font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:56ch}
+header p.teacher{margin-top:4px;font-weight:800;color:var(--ink)}
+.rank{background:var(--surface);border:2px solid var(--gold);border-radius:14px;padding:8px 12px;min-width:220px;display:grid;gap:3px}
+.rank .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rank b{font-family:var(--display);font-weight:500;font-size:1rem;color:var(--gold)}
+.rank span{font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+.rank .meter{height:8px;border-radius:99px;background:var(--gold-soft);overflow:hidden}
+.rank .meter i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .5s}
+.rank small{color:var(--muted);font-size:.8rem}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 16px}
+.tab{font:inherit;font-weight:800;font-size:1rem;padding:9px 18px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab b{font-family:var(--display);font-weight:500;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:.9rem}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.tab[aria-selected="true"] b{border-color:var(--surface)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--f1);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0 0 6px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:500;font-size:1.1rem;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:66ch}
+
+.btn{font:inherit;font-weight:800;font-size:1rem;padding:10px 16px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.hint{border-color:var(--gold);background:var(--gold-soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pills button{font:inherit;font-weight:800;font-size:.95rem;padding:7px 14px;min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.pills button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft);color:var(--ink)}
+
+/* drawings on squared paper */
+.fig{border:1px solid var(--line);border-radius:14px;padding:6px;
+  background-color:var(--surface);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:16px 16px}
+.fig svg{display:block;width:100%;height:auto;max-height:250px}
+.fig .sf{fill:var(--ink-soft);opacity:.85}
+.fig .so{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round}
+.fig .shade{fill:var(--f2-soft);opacity:.95}
+.fig line,.fig path,.fig polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.fig .diag{stroke:var(--muted);stroke-width:1.8}
+.fig .hl{stroke-width:5}
+.fig .c1{stroke:var(--f1)} .fig .c2{stroke:var(--f2)} .fig .cm{stroke:var(--muted)}
+.fig text{font-family:var(--body);font-weight:800;font-size:15px;fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.fig text.vl{font-size:17px;fill:var(--ink)}
+.fig text.c1{fill:var(--f1);stroke:var(--surface)} .fig text.c2,.fig text.q{fill:var(--f2);stroke:var(--surface)}
+.fig text.q{font-size:17px}
+.fig .dot{fill:var(--ink)}
+.cap{margin-top:8px;text-align:center;font-weight:800;color:var(--ink);font-size:1.05rem}
+
+/* theory */
+.theory{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:center}
+.tree .wide{grid-column:1/-1;justify-self:center}
+.tree .conn{grid-column:1/-1;height:22px}
+.tree .conn svg{width:100%;height:22px;display:block}
+.tree .conn line{stroke:var(--line);stroke-width:2.5}
+.fam{font:inherit;font-weight:800;font-size:.95rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);padding:6px 12px 6px 6px;cursor:pointer;display:flex;align-items:center;gap:8px;justify-self:center;min-height:48px}
+.fam svg{width:38px;height:30px;flex:none}
+.fam svg polygon{fill:var(--ink-soft);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.fam[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.fam[aria-pressed="true"] svg polygon{fill:var(--surface);stroke:var(--surface)}
+.def{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--ink-soft);border-left:5px solid var(--ink)}
+.props{display:grid;gap:8px;margin-top:12px}
+.props button{font:inherit;font-size:1rem;font-weight:700;text-align:left;padding:10px 12px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;gap:10px;align-items:center}
+.props button::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.props button[aria-pressed="true"]{border-color:var(--f1);background:var(--f1-soft)}
+.props button[aria-pressed="true"]::before{background:var(--f1);border-color:var(--f1)}
+.note{margin-top:12px;color:var(--muted);font-size:.95rem}
+h4.sec{font-family:var(--display);font-weight:700;font-size:1rem;margin:18px 0 0;padding:4px 12px;border-radius:8px;display:inline-block;background:var(--ink);color:var(--surface);letter-spacing:.02em}
+.thfig{position:sticky;top:0;z-index:2;background:var(--surface);padding:6px 0 4px}
+.fbfig{margin-top:10px;max-width:300px}
+.fbfig svg{max-height:170px}
+.lvlprog{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem;color:var(--muted);margin:0 0 12px}
+.lvlprog i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.lvlprog i.on{background:var(--ok);border-color:var(--ok)}
+.namebox{display:grid;gap:8px;margin:0 0 14px;max-width:420px}
+.namebox label{font-weight:800;display:grid;gap:4px}
+.namebox input{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+
+/* warm-up */
+.qcard{max-width:620px;margin:0 auto}
+.progress{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--muted);font-size:.95rem;margin-bottom:8px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.dots i{width:22px;height:8px;border-radius:99px;background:var(--line)}
+.dots i.ok{background:var(--ok)} .dots i.no{background:var(--bad)} .dots i.cur{background:var(--ink)}
+.qtext{font-size:1.15rem;font-weight:700;margin:10px 0 4px}
+.qkind{font-family:var(--display);font-weight:500;color:var(--f1);font-size:.95rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opts button{font:inherit;font-weight:800;font-size:1.05rem;padding:12px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:1rem}
+.fb.ok{background:var(--ok-soft)} .fb.no{background:var(--bad-soft)} .fb.info{background:var(--gold-soft)}
+.fb .ttl{font-weight:800;display:block}
+.final{text-align:center;padding:10px 0}
+.final .big{font-family:var(--display);font-weight:700;font-size:3rem;line-height:1.1;color:var(--ink)}
+.final p{margin:6px 0}
+
+/* tasks */
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+.lvl{font-weight:800;font-size:.85rem;padding:3px 10px;border-radius:99px;background:var(--gold-soft);color:var(--fg);border:1px solid var(--gold)}
+.streak{font-weight:800;font-size:.9rem;color:var(--f1)}
+.ttext{font-size:1.1rem;margin:4px 0 12px}
+.ins{display:flex;flex-wrap:wrap;gap:10px}
+.in{display:flex;align-items:center;gap:6px;font-weight:800;font-size:1.1rem}
+.in input{font:inherit;font-weight:800;width:4.6em;text-align:center;padding:7px 6px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.in input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.in input.no{border-color:var(--bad);background:var(--bad-soft)}
+.in .u{color:var(--muted);font-weight:700}
+.hints{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.hints li{padding:8px 12px;border-radius:10px;background:var(--gold-soft);border-left:4px solid var(--gold);font-size:1rem}
+.hints li b{color:var(--gold)}
+.sol{font-weight:800}
+/* proof ordering */
+.ord h4{margin:10px 0 6px;font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ord ol,.ord ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ord button{font:inherit;font-size:.98rem;text-align:left;width:100%;padding:9px 12px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;display:flex;gap:8px}
+.ord .placed button{border-color:var(--ink);background:var(--ink-soft)}
+.ord .placed button i{font-style:normal;font-weight:800;color:var(--ink);flex:none}
+.ord .placed button.no{border-color:var(--bad);background:var(--bad-soft)}
+.ord .placed button.ok{border-color:var(--ok);background:var(--ok-soft)}
+.ord .empty{color:var(--muted);font-size:.95rem;padding:8px 12px;border:2px dashed var(--line);border-radius:10px}
+
+/* exam */
+.exbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.exdots{display:flex;flex-wrap:wrap;gap:6px}
+.exdots button{font:inherit;font-weight:800;font-size:.85rem;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;padding:0}
+.exdots button.ans{background:var(--ink-soft);border-color:var(--ink)}
+.exdots button.okd{background:var(--ok-soft);border-color:var(--ok)}.exdots button.nod{background:var(--bad-soft);border-color:var(--bad)}
+.exdots button.cur{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.rules{margin:0 0 14px;padding-left:1.2em}
+.rules li{margin:4px 0}
+.review{display:grid;gap:8px;margin-top:14px;text-align:left}
+.review div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.98rem}
+.review div.ok{border-color:var(--ok)} .review div.part{border-color:var(--gold)} .review div.no{border-color:var(--bad)}
+.review b{display:block}
+
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-200px);visibility:hidden;transition:transform .35s;z-index:30;background:var(--gold);color:#1b1400;font-weight:800;padding:10px 18px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+@media (max-width:820px){
+  .theory,.task{grid-template-columns:minmax(0,1fr)}
+}
+/* ---------- phone ---------- */
+@media (max-width:720px){
+  body{font-size:17px}
+  .wrap{padding-block:12px calc(92px + env(safe-area-inset-bottom,0px))}
+  header{align-items:stretch}
+  header h1{font-size:1.4rem}
+  header p{font-size:.9rem}
+  .rank{width:100%;min-width:0}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.07)}
+  .tab{border:0;border-radius:12px;padding:5px 2px;font-size:.74rem;font-weight:700;flex-direction:column;gap:2px;background:transparent;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab b{width:30px;height:30px;font-size:1rem}
+  .tab[aria-selected="true"]{background:var(--ink-soft);color:var(--ink)}
+  .tab[aria-selected="true"] b{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+  .panel{margin-top:12px;padding:16px 12px;border-radius:16px}
+  h2{font-size:1.2rem}
+  .lead{font-size:.95rem}
+  .pills{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:0 12px 4px}
+  .pills button{flex:none}
+  .fam{font-size:.85rem;padding:4px 8px 4px 4px}
+  .fam svg{width:32px;height:26px}
+  .opts{grid-template-columns:1fr}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .row-btns .btn{flex:1 1 auto}
+  .ttext{font-size:1.05rem}
+  .toast{top:10px}
+}
+/* coordinate plane */
+.fig:has(svg.pl){background-image:none}
+.fig .gr{stroke:var(--grid);stroke-width:1}
+.fig .ax{stroke:var(--fg);stroke-width:1.6}
+.fig .axh{fill:none;stroke:var(--fg);stroke-width:1.6}
+.fig .dash{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4}
+.fig .dash.c1{stroke:var(--f1)} .fig .dash.c2{stroke:var(--f2)}
+.fig .seg{stroke:var(--ink);stroke-width:2.6}
+.fig .seg.c1{stroke:var(--f1)} .fig .seg.c2{stroke:var(--f2)}
+.fig .lnn{stroke:var(--ink);stroke-width:2.4}
+.fig .lnn.c1{stroke:var(--f1)} .fig .lnn.c2{stroke:var(--f2)}
+.fig circle.cc{fill:none;stroke:var(--ink);stroke-width:2.4}
+.fig circle.cc.c1{stroke:var(--f1)} .fig circle.cc.c2{stroke:var(--f2)}
+.fig .arc0{fill:none;stroke:var(--ink);stroke-width:2.4}
+.fig .pd{fill:var(--ink)} .fig .pd.c1{fill:var(--f1)} .fig .pd.c2,.fig .pd.q{fill:var(--f2)}
+.fig text.tk{font-size:11px;font-weight:600;fill:var(--muted);stroke-width:3px}
+.fig text.axn{font-size:15px;font-style:italic;fill:var(--fg)}
+.fig text.big{font-size:20px;fill:var(--muted)}
+.fig text.sm{font-size:13px}
+.fig .shade{fill:var(--f2-soft);opacity:.95}
+.fig .shade1{fill:var(--f1-soft);opacity:.95}
+/* topics */
+.topics{display:grid;gap:8px}
+.topics .fam{justify-self:stretch;text-align:left}
+.fam svg path,.fam svg line,.fam svg circle{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.fam svg .d{fill:var(--ink);stroke:none}
+.fam[aria-pressed="true"] svg path,.fam[aria-pressed="true"] svg line,.fam[aria-pressed="true"] svg circle{stroke:var(--surface)}
+.fam[aria-pressed="true"] svg .d{fill:var(--surface)}
+.fam .num{font-family:var(--display);font-weight:500;color:var(--muted);font-size:.85rem;margin-left:auto}
+.fam[aria-pressed="true"] .num{color:var(--surface)}
+table.tv{border-collapse:collapse;margin-top:10px;font-size:.95rem;font-variant-numeric:tabular-nums;min-width:100%}
+.tvw{overflow-x:auto;margin-top:6px;max-width:100%}
+table.tv th,table.tv td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+table.tv th{background:var(--ink-soft);color:var(--ink);font-family:var(--display);font-weight:500}
+table.tv td.neg{color:var(--f1);font-weight:800}
+.in .pm{font:inherit;font-weight:800;min-width:38px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;padding:0 6px}
+.eq{font-weight:800;font-size:1.1rem;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--ink-soft);display:inline-block}
+.opts button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft)}
+.opts.four{grid-template-columns:1fr 1fr}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:2px 3px;line-height:1.25}
+.fr>span{padding:0 3px;white-space:nowrap}.prop{white-space:nowrap;display:inline-block}
+.h2n{font-family:var(--body);font-weight:600;font-size:.95rem;color:var(--muted)}
+#p-th h2{margin-bottom:14px}
+.panel .lead,.rules{font-size:.82rem;line-height:1.4;margin-bottom:10px}
+@media (max-width:820px){.theory{gap:12px}#thName{margin:4px 0 6px}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:330px;margin-top:12px}
+.kp button{font:inherit;font-weight:800;font-size:1.25rem;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;touch-action:manipulation}
+.kp button:active{background:var(--ink-soft);border-color:var(--ink)}
+.kp .w{grid-column:span 2;font-size:1rem}
+.kp .del{color:var(--bad)}
+.eqrow{align-items:center;gap:4px;font-weight:800;font-size:1.15rem}.eqrow .in input{width:2.9em;padding:7px 2px}
+.in input.act{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-soft)}.fr>span+span{border-top:2px solid currentColor}
+.author{margin:18px 0 0;font-size:.75rem;color:var(--muted);opacity:.6;text-align:left}
+.fig .so{stroke-width:2.6}
+/* ---------- середня лінія: доповнення ---------- */
+@media (max-width:720px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dots i.help{background:var(--gold)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.steps li{padding:8px 12px;border-radius:10px;background:var(--gold-soft);border-left:4px solid var(--gold);font-size:1rem}
+.steps li b{color:var(--gold)}
+h3 .lvl{font-family:var(--body);font-size:.8rem;vertical-align:middle;margin-left:6px}
+.opts.pics{grid-template-columns:1fr 1fr;max-width:640px}
+.opts.pics button{padding:6px;display:grid;gap:4px;text-align:left}
+.opts.pics .pl{font-family:var(--display);font-weight:500;padding-left:6px}
+.opts.pics .fig{padding:2px;border-radius:10px}
+.opts.pics .fig svg{overflow:visible;max-height:170px}
+.opts.pics .fig text{font-size:27px;stroke-width:6px}
+.opts.pics .fig .so{stroke-width:4}
+.opts.pics .fig .hl{stroke-width:7}
+.opts.pics .fig line{stroke-width:3}
+.opts.pics .fig .dot{r:6}
+.opts.pics button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft)}
+.fig .cg{cursor:pointer}
+.fig .hit{fill:transparent;stroke:none}
+.fig .cand{fill:var(--surface);stroke:var(--ink);stroke-width:2.2}
+.fig .cand.on{fill:var(--f1);stroke:var(--f1)}
+.fig .cand.okp{fill:var(--ok);stroke:var(--ok)}
+.fig.con svg{max-height:290px}
+.selst{font-weight:800;color:var(--muted);font-size:.95rem;margin:4px 0 0}
+/* ---------- вписані й описані: доповнення ---------- */
+:root{--vio:#7b4fd0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--vio:#b996ff}}
+:root[data-theme="dark"]{--vio:#b996ff}
+@media (max-width:720px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fig .c3{stroke:var(--gold)} .fig .c4{stroke:var(--vio)}
+.fig .arc{fill:none;stroke-width:2.2}
+.fig .arc.c1{stroke:var(--f1)} .fig .arc.c2{stroke:var(--f2)}
+.fig circle.cc{fill:none;stroke:var(--ink);stroke-width:2.2}
+.fig circle.cc.dsh{stroke-dasharray:6 5}
+.fig circle.cc.c2{stroke:var(--f2)}
+.fig .dash{stroke-dasharray:6 5}
+.fig .tp{fill:var(--f2)}
+.fig .ctr{fill:var(--fg)}
+.task.nofig{grid-template-columns:minmax(0,1fr)}
+.task.nofig>div{max-width:680px}
+
+/* лабораторія */
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.modes button{font:inherit;font-weight:800;font-size:.95rem;padding:7px 14px;min-height:42px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.modes button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:16px;align-items:start}
+.paper{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+#lab{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;user-select:none;-webkit-user-select:none}
+#lab .gr{stroke:var(--grid);stroke-width:1.2}
+#lab .sf{fill:var(--ink-soft);opacity:.8}
+#lab .so{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+#lab line,#lab path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+#lab circle.cc{fill:none;stroke:var(--ink);stroke-width:2.6}
+#lab circle.cc.c2{stroke:var(--f2);stroke-width:3}
+#lab circle.cc.dsh{stroke:var(--muted);stroke-dasharray:8 7}
+#lab .c1{stroke:var(--f1)} #lab .c2{stroke:var(--f2)} #lab .c3{stroke:var(--gold)} #lab .c4{stroke:var(--vio)}
+#lab .thick{stroke-width:7}
+#lab .arc{stroke-width:3}
+#lab text{font-family:var(--body);font-weight:800;font-size:21px;fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
+#lab text.vl{font-size:26px;fill:var(--ink)}
+#lab text.t1{fill:var(--f1)} #lab text.t2{fill:var(--f2)} #lab text.tm{fill:var(--muted);font-size:18px}
+#lab .handle{fill:var(--f1);stroke:var(--surface);stroke-width:4;cursor:grab}
+#lab .handle.d{fill:var(--bad)}
+#lab .hit{fill:transparent;cursor:grab}
+#lab .dot{fill:var(--ink)}
+#lab .tp{fill:var(--f2)}
+.lside{display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}
+.sum{font-family:var(--display);font-weight:500;font-size:1.05rem;font-variant-numeric:tabular-nums;margin:2px 0}
+.sum .a1{color:var(--f1)} .sum .a2{color:var(--f2)}
+.badge{display:block;padding:8px 12px;border-radius:12px;font-weight:800;background:var(--ink-soft);color:var(--ink)}
+.badge.warn{background:var(--bad-soft);color:var(--bad)} .badge.good{background:var(--ok-soft);color:var(--ok)}
+.btn.sm{min-height:42px;padding:6px 12px;font-size:.92rem}
+.btn.on{background:var(--ink-soft);border-color:var(--ink);color:var(--ink)}
+.chal{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chal li{display:flex;gap:8px;align-items:flex-start;font-size:.95rem;padding:7px 10px;border-radius:10px;background:var(--surface);border:2px solid var(--line)}
+.chal li::before{content:"○";font-weight:800;color:var(--muted)}
+.chal li.done{border-color:var(--ok);background:var(--ok-soft)}
+.chal li.done::before{content:"✓";color:var(--ok)}
+.ttl2{font-family:var(--display);font-weight:500;margin:0 0 4px}
+@media (max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}#lab{max-height:none}}
+@media (max-width:720px){#lab text{font-size:24px}#lab text.vl{font-size:30px}.sum{font-size:1rem}}
+/* сюжетний малюнок → креслення */
+.morph{position:relative}
+.morph .sc{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:1}
+.morph .sc svg{display:block;width:100%;height:auto;max-height:250px}
+.morph.play .sc{animation:scOut 4.2s ease forwards}
+.morph.play .md{animation:mdIn 4.2s ease forwards}
+@keyframes scOut{0%,55%{opacity:1}100%{opacity:0}}
+@keyframes mdIn{0%,50%{opacity:0}100%{opacity:1}}
+.replay{position:absolute;right:4px;bottom:4px;z-index:2;font:inherit;font-size:.78rem;font-weight:800;padding:3px 9px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.morph.play .sc,.morph.play .md{animation-duration:.01s}}
+.rank{display:none!important}
+
+.tab .shn{display:none}@media (max-width:720px){#lf .modes{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:0 12px 4px}#lf .modes button{flex:none}.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab .lg{display:none}.tab .shn{display:inline}}
+/* ---------- подібні трикутники ---------- */
+.outw{color:var(--bad);font-weight:800}
+.opts button.wrong[aria-pressed="true"],.opts.pics button.wrong[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-soft)}
+.opts.two button:has(.fr){white-space:nowrap;padding:8px 4px;font-size:.98rem}
+@media (max-width:720px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.fig text.c3{fill:var(--gold);stroke:var(--surface)}
+.fig .arc.c3{stroke:var(--gold)}
+.fig .hl.c3{stroke:var(--gold)}
+.lsn{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.lsdots i{width:26px;height:10px;cursor:pointer}
+.bub{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--bg);border-left:4px solid var(--line);font-size:1.02rem}
+.bub.new{border-left-color:var(--ink);background:var(--ink-soft);animation:bin .45s ease}
+@keyframes bin{from{opacity:0;transform:translateY(6px)}}
+.bub .def{display:block;margin:2px 0 0;padding:0;background:none;border:0;font-weight:700}
+.lsb{margin:4px 0 0}
+.lq{margin-top:14px;padding:10px 12px;border:2px dashed var(--gold);border-radius:14px}
+.lq .qt{margin:0}
+.lq .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lq .opts button{font-size:1rem;min-height:46px;padding:8px}
+#lsH{font-size:1.2rem;color:var(--ink)}
+@media (max-width:820px){.lsn{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media (max-width:720px){.lq .opts{grid-template-columns:minmax(0,1fr)}.bub{font-size:.98rem}}
+@media (prefers-reduced-motion:reduce){.bub.new{animation:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Подібні трикутники</h1>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Розділи тренажера">
+    <button class="tab" role="tab" id="t-th" aria-controls="p-th" aria-selected="true"><b>1</b>Пояснення</button>
+    <button class="tab" role="tab" id="t-tr" aria-controls="p-tr" aria-selected="false"><b>2</b>Тренування</button>
+    <button class="tab" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false"><b>3</b>Тестування</button>
+  </nav>
+
+  <section class="panel" id="p-th" role="tabpanel" aria-labelledby="t-th">
+    <h2>Пояснення <span class="h2n" id="lsNum"></span></h2>
+    <div class="dots lsdots" id="lsDots"></div>
+    <div class="lsn">
+      <div class="fig" id="lsFig"></div>
+      <div>
+        <h3 id="lsH"></h3>
+        <div id="lsP"></div>
+        <div class="row-btns lsb"><button class="btn" id="lsPrev">← Назад</button><button class="btn main" id="lsNext">Далі ▶</button></div>
+        <div id="lsQ"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-tr" role="tabpanel" aria-labelledby="t-tr" hidden>
+    <h2>Тренування <span class="h2n">(10 завдань; «Крок» — підказка)</span></h2>
+    <div id="tr"></div>
+  </section>
+
+
+  <section class="panel" id="p-ex" role="tabpanel" aria-labelledby="t-ex" hidden>
+    <h2>Тестування <span class="h2n">(10 завдань, 12 балів)</span></h2>
+    <div id="ex"></div>
+  </section>
+  <p class="author">© Сидорчук Н.В.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+
+<script>
+const BOARD=/*BOARD*/false;
+/* Куди надсилати результати тестування (сервіс FormSubmit.co). Порожньо = автоматичне надсилання вимкнене.
+   Після першого надісланого результату на цю адресу прийде лист з кнопкою «Activate Form»: її треба натиснути один раз. */
+const TEACHER_EMAIL=BOARD?'':'snv.teacher@gmail.com';
+const TITLE='Подібні трикутники';
+/* Google Таблиця: сюди вставити адресу веб-застосунку Apps Script (закінчується на /exec). Порожньо = запис у таблицю вимкнено.
+   Кожен тренажер пише на свій аркуш (назва аркуша = назва тренажера). */
+const SHEET_URL=BOARD?'':'';
+const KEY='sim8-';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rndNo=(a,b,no)=>{let x;do x=rnd(a,b);while(no.includes(x));return x};
+function plural(n,f1,f2,f5){const m=Math.abs(n)%100,k=m%10;if(m>10&&m<20)return f5;if(k===1)return f1;if(k>=2&&k<=4)return f2;return f5}
+const baly=n=>n+' '+plural(n,'бал','бали','балів');
+const fn=n=>(n<0?'−':'')+String(Math.abs(Math.round(n*1000)/1000)).replace('.',',');
+/* дроби завжди з горизонтальною рискою: «a : b» у тексті стає дробом */
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const P1='\\((?:[^()]|\\([^()]*\\))*\\)',TOK='[^\\s()<>;,]+';
+const unp=x=>x[0]==='('&&x[x.length-1]===')'?x.slice(1,-1):x;
+function FX(s){if(typeof s!=='string')return s;
+  s=s.replace(new RegExp(`(${P1}|${TOK}) : (${P1}|${TOK})`,'g'),(m,a,b)=>{let e='';const t=b.match(/[.]+$/);if(t&&b[0]!=='('){e=t[0];b=b.slice(0,-e.length)}return FR(unp(a),unp(b))+e});
+  return s}
+const strip=s=>String(s).replace(/<[^>]+>/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- малювання ---------- */
+const V=(x,y)=>({x,y});
+const f1=n=>Math.round(n*10)/10;
+const R=Math.PI/180;
+const lerp=(p,q,t)=>V(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t),mid=(p,q)=>lerp(p,q,.5);
+function unit(a,b){const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return V(dx/l,dy/l)}
+function add(p,u,k){return V(p.x+u.x*k,p.y+u.y*k)}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const ln=(a,b,c)=>`<line class="${c||''}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}"/>`;
+const tx=(p,t,c)=>`<text class="${c||''}" x="${f1(p.x)}" y="${f1(p.y)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const dot=(p,c,r)=>`<circle class="${c||'dot'}" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${r||3.5}"/>`;
+const circ=(O,r,c)=>`<circle class="cc ${c||''}" cx="${f1(O.x)}" cy="${f1(O.y)}" r="${f1(r)}"/>`;
+function tick(p,q,n,c){const u=unit(p,q),pr=V(-u.y,u.x),m=mid(p,q);let s='';
+  for(let i=0;i<n;i++){const t=add(m,u,(i-(n-1)/2)*6);s+=ln(add(t,pr,7),add(t,pr,-7),c||'')}return s}
+function arcPath(v,p1,p2,r){const u1=unit(v,p1),u2=unit(v,p2),a=add(v,u1,r),b=add(v,u2,r),cr=u1.x*u2.y-u1.y*u2.x;
+  return{d:`M${f1(a.x)} ${f1(a.y)} A${r} ${r} 0 0 ${cr>0?1:0} ${f1(b.x)} ${f1(b.y)}`,b:unit(V(0,0),V(u1.x+u2.x,u1.y+u2.y))}}
+/* точка перетину прямих p1+s·u1 і p2+t·u2 */
+function meet(p1,u1,p2,u2){const d=u1.x*u2.y-u1.y*u2.x;if(Math.abs(d)<1e-12)return null;const s=((p2.x-p1.x)*u2.y-(p2.y-p1.y)*u2.x)/d;return add(p1,u1,s)}
+function cc3(a,b,c){const m1=mid(a,b),m2=mid(b,c),u1=unit(a,b),u2=unit(b,c);return meet(m1,V(-u1.y,u1.x),m2,V(-u2.y,u2.x))}
+function bis(v,p,q){const a=unit(v,p),b=unit(v,q);return unit(V(0,0),V(a.x+b.x,a.y+b.y))}
+function incenter(Q){return meet(Q[0],bis(Q[0],Q[3],Q[1]),Q[1],bis(Q[1],Q[0],Q[2]))}
+function lineDist(p,a,b){const u=unit(a,b);return Math.abs((p.x-a.x)*u.y-(p.y-a.y)*u.x)}
+/* o: poly, circ{O,r,c}, segs[[a,b,cls]], ticks[[a,b,n]], angs[{v,t,c}], dots[k], tps[k], lab[k], n{k:name}, off{k:[dx,dy]}, sides[{a,b,t,c,o,at,dd}], cen, pre, post, nol */
+function pic(P,o){const W=o.W||340,H=o.H||230,N=o.n||{},nm=k=>N[k]??k,poly=(o.poly||[]).map(k=>P[k]);
+  const cen=o.cen?P[o.cen]:poly.length?V(poly.reduce((s,p)=>s+p.x,0)/poly.length,poly.reduce((s,p)=>s+p.y,0)/poly.length):V(W/2,H/2);
+  const pts=poly.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
+  let s=o.pre||'';
+  if(poly.length)s+=`<polygon class="sf" points="${pts}"/>`;
+  if(o.circ)s+=circ(o.circ.O,o.circ.r,o.circ.c);
+  if(poly.length)s+=`<polygon class="so" points="${pts}"/>`;
+  (o.segs||[]).forEach(([a,b,c])=>s+=ln(P[a],P[b],c||''));
+  (o.ticks||[]).forEach(([a,b,n])=>s+=tick(P[a],P[b],n,'cm'));
+  const lab=[];
+  (o.angs||[]).forEach(g=>{const n=o.poly.length,i=o.poly.indexOf(g.v),v=P[g.v],a=arcPath(v,P[o.poly[(i+n-1)%n]],P[o.poly[(i+1)%n]],g.r||18);
+    s+=`<path class="arc ${g.c||'c1'}" d="${a.d}"/>`+(g.c2?`<path class="arc ${g.c||'c1'}" d="${arcPath(v,P[o.poly[(i+n-1)%n]],P[o.poly[(i+1)%n]],(g.r||18)+5).d}"/>`:'');
+    if(g.t!==undefined)lab.push(tx(add(v,a.b,(g.r||18)+(g.dd||17)),g.t,g.c==='c2'?'q':'c1'))});
+  s+=o.post||'';
+  (o.dots||[]).forEach(k=>s+=dot(P[k]));
+  (o.tps||[]).forEach(k=>s+=dot(P[k],'tp',4));
+  if(!o.nol)[...(o.poly||[]),...(o.dots||[]),...(o.lab||[])].filter((k,i,a)=>a.indexOf(k)===i).forEach(k=>{const off=(o.off||{})[k],t=nm(k);if(!t)return;
+    lab.push(tx(off?V(P[k].x+off[0],P[k].y+off[1]):add(P[k],unit(cen,P[k]),15),t,'vl'))});
+  (o.sides||[]).forEach(sd=>{const p=P[sd.a],q=P[sd.b],m=lerp(p,q,sd.at??.5);let pos;
+    if(sd.o)pos=V(m.x+sd.o[0],m.y+sd.o[1]);else{const u=unit(p,q);let nr=V(-u.y,u.x);if((m.x-cen.x)*nr.x+(m.y-cen.y)*nr.y<0)nr=V(-nr.x,-nr.y);pos=add(m,nr,sd.dd||14)}
+    lab.push(tx(pos,sd.t,sd.c||'c1'))});
+  return `<svg class="${o.sk?'pl':''}" viewBox="0 0 ${W} ${H}">${s}${lab.join('')}</svg>`}
+const pol=(a,d)=>V(d*Math.cos(a*R),-d*Math.sin(a*R));
+function fitAll(P,W,H,m){const ks=Object.keys(P).filter(k=>P[k]&&P[k].x!==undefined);const xs=[],ys=[];ks.forEach(k=>{xs.push(P[k].x);ys.push(P[k].y)});
+  if(P.r){xs.push(P.O.x-P.r,P.O.x+P.r);ys.push(P.O.y-P.r,P.O.y+P.r)}
+  const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys),k=Math.min((W-2*m)/(b-a),(H-2*m)/(d-c));
+  const sx=(W-(b-a)*k)/2-a*k,sy=(H-(d-c)*k)/2-c*k,Q={};ks.forEach(x=>Q[x]=V(P[x].x*k+sx,P[x].y*k+sy));if(P.r)Q.r=P.r*k;return Q}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300)}
+/* ---------- вкладки ---------- */
+const tabs=[...document.querySelectorAll('.tab')];
+function openTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);$(x.getAttribute('aria-controls')).hidden=!on});window.scrollTo(0,0);
+  try{localStorage.setItem(KEY+'tab',t.id)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>openTab(t)));
+const DEG=(l,a)=>({l,a,u:'°'}),CM=(l,a)=>({l,a,u:'см'}),UN=(l,a,u)=>({l,a,u});
+const YN=['Так','Ні'];
+const LAB='АБВГ';
+function pkTask(o){return Object.assign(o,{pk:{need:o.need||1,target:o.target,pts:o.pts,draw:o.draw,rev:o.rev,why:o.why||{}}})}
+function farEnough(list,p,d){return list.every(q=>dist(q,p)>=d)}
+let SCID=0;
+const MORPH=(sc,md)=>`<div class="morph"><div class="sc" aria-hidden="true">${sc}</div><div class="md">${md}</div><button type="button" class="replay" aria-label="Показати малюнок ще раз">▶ малюнок</button></div>`;
+const SVGW=s=>`<svg viewBox="0 0 340 230">${s.replace(/<(\w+)([^>]*?)(\/?)>/g,(m,tag,at,sl)=>{let st='';at=at.replace(/\s(fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|opacity)="([^"]*)"/g,(x,k,v)=>{st+=k+':'+v+';';return ''});return st?`<${tag}${at} style="${st}"${sl}>`:m})}</svg>`;
+const pp=Q=>Q.map(p=>f1(p.x)+','+f1(p.y)).join(' ');
+function inPoly(p,Q){let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+
+/* ---------- трикутники ---------- */
+const DN=k=>({A1:'A₁',B1:'B₁',C1:'C₁'}[k]||k);
+const T3=['A','B','C'],T3b=['A1','B1','C1'];
+const cent=Q=>V(Q.reduce((s,p)=>s+p.x,0)/Q.length,Q.reduce((s,p)=>s+p.y,0)/Q.length);
+const shp=sh=>sh.map(([x,y])=>V(x,-y));
+function place(a,kv,rot,fl){const c=cent(a),cs=Math.cos(rot*R),sn=Math.sin(rot*R);
+  return a.map(p=>{let x=(p.x-c.x)*kv,y=(p.y-c.y)*kv;if(fl)x=-x;return V(c.x+x*cs-y*sn,c.y+x*sn+y*cs)})}
+/* пара: ABC і A1B1C1 (у kv разів більший на малюнку), поруч; o.add — додаткові точки {Z:[x,y,0|1]} */
+function pairP(sh,kv,o={}){const a=shp(sh),ex=o.add||{},ek=Object.keys(ex);
+  const all=[...a,...ek.map(k=>V(ex[k][0],-ex[k][1]))];
+  const c=cent(a),cs=Math.cos((o.rot||0)*R),sn=Math.sin((o.rot||0)*R);
+  const tf=p=>{let x=(p.x-c.x)*kv,y=(p.y-c.y)*kv;if(o.fl)x=-x;return V(c.x+x*cs-y*sn,c.y+x*sn+y*cs)};
+  const b=a.map(tf);
+  const ax0=Math.min(...a.map(p=>p.x)),ax1=Math.max(...a.map(p=>p.x)),bx0=Math.min(...b.map(p=>p.x));
+  const eb=ek.map((k,i)=>ex[k][2]?tf(all[3+i]):null),ys0=a.map(p=>p.y),ys1=b.map(p=>p.y);
+  if(o.alignAdd)ek.forEach((k,i)=>{if(ex[k][2])ys1.push(eb[i].y);else ys0.push(all[3+i].y)});
+  const gap=o.gap??((ax1-ax0)*.6+1.6),dx=ax1+gap-bx0,dy=Math.max(...ys0)-Math.max(...ys1);
+  const P={};T3.forEach((k,i)=>P[k]=a[i]);T3b.forEach((k,i)=>P[k]=V(b[i].x+dx,b[i].y+dy));
+  ek.forEach((k,i)=>{const p=all[3+i];P[k]=ex[k][2]?(q=>V(q.x+dx,q.y+dy))(tf(p)):p});
+  return fitAll(P,o.W||340,o.H||230,o.m??30)}
+function oneP(sh,o={}){const a=shp(sh),P={};T3.forEach((k,i)=>P[k]=a[i]);const ex=o.add||{};Object.keys(ex).forEach(k=>P[k]=V(ex[k][0],-ex[k][1]));return fitAll(P,o.W||340,o.H||230,o.m??30)}
+/* трикутник за сторонами: AB = c (унизу), AC = b, BC = a */
+function bySides(a,b,c){const x=(b*b+c*c-a*a)/(2*c),y=Math.sqrt(Math.max(0,b*b-x*x));return [[0,0],[c,0],[x,y]]}
+/* o: tris[[k,k,k]], angs[{v,t,c,n}], eq (дужки рівних кутів), sides[{a,b,t,c}], hl[[a,b,c]], segs, dots, lab, off, n, nol, pre, post, shade */
+function tri(P,o){const W=o.W||340,H=o.H||230,N=o.n||{},nm=k=>N[k]??DN(k),T=o.tris||[T3];
+  const tOf=k=>T.find(t=>t.includes(k)),cenOf=k=>{const t=tOf(k);return t?cent(t.map(x=>P[x])):V(W/2,H/2)};
+  let s=o.pre||'';
+  T.forEach((t,i)=>{const q=pp(t.map(k=>P[k]));s+=`<polygon class="${o.shade===i?'shade':'sf'}" points="${q}"/><polygon class="so" points="${q}"/>`});
+  (o.hl||[]).forEach(([a,b,c])=>s+=ln(P[a],P[b],'hl '+(c||'c1')));
+  (o.segs||[]).forEach(([a,b,c])=>s+=ln(P[a],P[b],c||''));
+  let angs=(o.angs||[]).slice();
+  if(o.eq)T.forEach(t=>t.forEach((k,i)=>{if(!angs.some(g=>g.v===k))angs.push({v:k,c:['c1','c2','c3'][i],n:i+1})}));
+  const lab=[];
+  angs.forEach(g=>{const t=tOf(g.v);if(!t)return;const i=t.indexOf(g.v),v=P[g.v],p1=P[t[(i+2)%3]],p2=P[t[(i+1)%3]],n=g.n||1;
+    const r=g.r||Math.max(9,Math.min(17,.3*Math.min(dist(v,p1),dist(v,p2))));
+    for(let j=0;j<n;j++)s+=`<path class="arc ${g.c||'c1'}" d="${arcPath(v,p1,p2,r+j*4.5).d}"/>`;
+    if(g.t!==undefined){const a=arcPath(v,p1,p2,r);lab.push(tx(add(v,a.b,r+(n-1)*4.5+(g.dd||15)),g.t,g.c||'c1'))}});
+  s+=o.post||'';
+  (o.dots||[]).forEach(k=>s+=dot(P[k]));
+  if(!o.nol)[...T.flat(),...(o.lab||[])].filter((k,i,a)=>a.indexOf(k)===i).forEach(k=>{const t=nm(k);if(!t)return;const off=(o.off||{})[k];
+    lab.push(tx(off?V(P[k].x+off[0],P[k].y+off[1]):add(P[k],unit(cenOf(k),P[k]),15),t,'vl'))});
+  (o.sides||[]).forEach(sd=>{const p=P[sd.a],q=P[sd.b],m=mid(p,q),c=cenOf(sd.a),u=unit(p,q);let nr=V(-u.y,u.x);if((m.x-c.x)*nr.x+(m.y-c.y)*nr.y<0)nr=V(-nr.x,-nr.y);
+    lab.push(tx(add(m,nr,sd.dd||13),sd.t,sd.c||'c1'))});
+  return `<svg class="pl" viewBox="0 0 ${W} ${H}">${s}${lab.join('')}</svg>`}
+const TT=[T3,T3b];
+const SH=[[[0,0],[6,0],[2,4]],[[0,0],[7,0],[5,3.5]],[[0,0],[6,0],[1.5,3.2]],[[0,0],[5,0],[3.6,4]],[[0,0],[7,0],[2.5,3]]];
+const S345=[[0,0],[4,0],[4,3]];
+function award(){}
+
+
+/* ---------- сюжетні малюнки (на місці трикутників креслення) ---------- */
+const BG=(c)=>`<rect width="340" height="230" rx="10" fill="${c}"/>`;
+const Q3=(P,t)=>t.map(k=>P[k]);
+function scPennant(P){const g=Math.min(222,Math.max(P.B.y,P.B1.y)+26);let s=BG('#cfe8fb')+`<circle cx="305" cy="30" r="17" fill="#ffd54a"/><rect y="${f1(g)}" width="340" height="${f1(230-g)}" fill="#9ccc7a"/>`;
+  [[T3,'#e5533d','#ffd54a'],[T3b,'#3a8fd9','#ffd54a']].forEach(([t,c1,c2])=>{const [A,B,C]=Q3(P,t);
+    s+=`<rect x="${f1(A.x-6)}" y="${f1(A.y-10)}" width="6" height="${f1(g-A.y+12)}" rx="2" fill="#8a5a2b"/><circle cx="${f1(A.x-3)}" cy="${f1(A.y-12)}" r="5" fill="#f2b632"/>`;
+    s+=`<polygon points="${pp([A,B,C])}" fill="${c1}"/><polygon points="${pp([lerp(A,B,.33),lerp(A,B,.67),lerp(lerp(A,B,.5),C,.75)])}" fill="${c2}"/>`});
+  return SVGW(s)}
+function scHouse(P){const g=Math.min(224,P.Z2.y);let s=BG('#d6ecfb')+`<rect y="${f1(g)}" width="340" height="${f1(230-g)}" fill="#8fc46a"/><circle cx="40" cy="30" r="15" fill="#ffd54a"/>`;
+  [[T3,'Z1'],[T3b,'Z2']].forEach(([t,z])=>{const [A,B,C]=Q3(P,t),h=P[z].y-A.y,w=B.x-A.x,x0=A.x+w*.08,x1=B.x-w*.08;
+    s+=`<rect x="${f1(x0)}" y="${f1(A.y)}" width="${f1(x1-x0)}" height="${f1(h)}" fill="#f6e7c8" stroke="#b9925a" stroke-width="1.5"/>`;
+    s+=`<rect x="${f1(x0+w*.1)}" y="${f1(A.y+h*.25)}" width="${f1(w*.2)}" height="${f1(h*.35)}" fill="#7cc3f0" stroke="#6b4a2b" stroke-width="1.5"/>`;
+    s+=`<rect x="${f1(x1-w*.28)}" y="${f1(A.y+h*.3)}" width="${f1(w*.18)}" height="${f1(h*.7)}" fill="#9b6233"/>`;
+    s+=`<polygon points="${pp([V(A.x-3,A.y+2),V(B.x+3,B.y+2),C])}" fill="#c0503a"/><line x1="${f1(A.x)}" y1="${f1(A.y)}" x2="${f1(B.x)}" y2="${f1(B.y)}" stroke="#8a2f22" stroke-width="3"/>`});
+  return SVGW(s)}
+function scSign(P){let s=BG('#dfeef8');const [A,B,C]=Q3(P,T3),[a,b,c]=Q3(P,T3b);
+  s+=`<rect y="205" width="340" height="25" fill="#b7b7b7"/><rect x="${f1(P.Z1.x-4)}" y="${f1(A.y-4)}" width="8" height="${f1(212-A.y)}" fill="#8d9399"/>`;
+  s+=`<polygon points="${pp([A,B,C])}" fill="#fff" stroke="#d62d20" stroke-width="9" stroke-linejoin="round"/>`;
+  const m=cent([A,B,C]),hh=(A.y-C.y);s+=`<rect x="${f1(m.x-3)}" y="${f1(C.y+hh*.38)}" width="6" height="${f1(hh*.32)}" rx="2" fill="#222"/><circle cx="${f1(m.x)}" cy="${f1(C.y+hh*.8)}" r="4" fill="#222"/>`;
+  const m2=cent([a,b,c]),fx0=Math.min(a.x,b.x)-22,fy0=c.y-30;
+  s+=`<rect x="${f1(fx0)}" y="${f1(fy0)}" width="${f1(b.x-a.x+44)}" height="${f1(a.y-fy0+40)}" rx="8" fill="#f4f6f8" stroke="#c9ced4" stroke-width="2"/><rect x="${f1(fx0+6)}" y="${f1(a.y+18)}" width="6" height="18" rx="3" fill="#9aa2aa"/>`;
+  s+=`<polygon points="${pp([a,b,c])}" fill="#fff" stroke="#d62d20" stroke-width="4" stroke-linejoin="round"/><circle cx="${f1(m2.x)}" cy="${f1(m2.y+2)}" r="2" fill="#222"/>`;
+  return SVGW(s)}
+function scMap(P){let s=BG('#bfe0a0');const [A,B,C]=Q3(P,T3),[a,b,c]=Q3(P,T3b);
+  s+=`<path d="M200 0 C 240 60, 180 120, 250 230" stroke="#6fb3e6" stroke-width="12" fill="none"/>`;
+  const xs=[A.x,B.x,C.x],ys=[A.y,B.y,C.y],x0=Math.min(...xs)-14,x1=Math.max(...xs)+14,y0=Math.min(...ys)-14,y1=Math.max(...ys)+14;
+  s+=`<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(x1-x0)}" height="${f1(y1-y0)}" fill="#fbf1d6" stroke="#c8a96a" stroke-width="2"/><line x1="${f1((x0+x1)/2)}" y1="${f1(y0)}" x2="${f1((x0+x1)/2)}" y2="${f1(y1)}" stroke="#e5d3a4" stroke-width="1.5"/>`;
+  s+=`<polygon points="${pp([A,B,C])}" fill="none" stroke="#d62d20" stroke-width="2.5" stroke-dasharray="5 4"/>`;[A,B,C].forEach(p=>s+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="3.5" fill="#d62d20"/>`);
+  s+=`<polygon points="${pp([a,b,c])}" fill="none" stroke="#b07a3c" stroke-width="6" stroke-linejoin="round"/>`;
+  [a,b,c].forEach((p,i)=>{const col=['#e5533d','#3a8fd9','#f2a531'][i];s+=`<rect x="${f1(p.x-9)}" y="${f1(p.y-6)}" width="18" height="13" fill="#fff6e0" stroke="#7a5a3a" stroke-width="1.2"/><polygon points="${f1(p.x-11)},${f1(p.y-5)} ${f1(p.x+11)},${f1(p.y-5)} ${f1(p.x)},${f1(p.y-16)}" fill="${col}"/>`});
+  return SVGW(s)}
+function scSail(P){const [A,B,C]=Q3(P,T3),low=Math.max(A.y,B.y),sea=Math.min(222,low+30);let s=BG('#cfe8fb')+`<rect y="${f1(sea)}" width="340" height="${f1(230-sea)}" fill="#3d8fd1"/>`;
+  for(let x=10;x<340;x+=40)s+=`<path d="M${x} ${f1(sea+10)} q10 -6 20 0" stroke="#bfe0fb" stroke-width="2" fill="none"/>`;
+  const hx0=Math.min(A.x,B.x)-30,hx1=Math.max(A.x,B.x)+25;
+  s+=`<polygon points="${f1(hx0)},${f1(low+8)} ${f1(hx1)},${f1(low+8)} ${f1(hx1-18)},${f1(sea+4)} ${f1(hx0+14)},${f1(sea+4)}" fill="#8a5a2b"/>`;
+  s+=`<line x1="${f1(A.x)}" y1="${f1(low+8)}" x2="${f1(C.x)}" y2="${f1(C.y-8)}" stroke="#5a3a1a" stroke-width="4"/><polygon points="${f1(C.x)},${f1(C.y-8)} ${f1(C.x+18)},${f1(C.y-2)} ${f1(C.x)},${f1(C.y+4)}" fill="#e5533d"/>`;
+  s+=`<polygon points="${pp([A,B,C])}" fill="#fffdf6" stroke="#b9b2a0" stroke-width="1.5"/><polygon points="${pp([lerp(A,C,.55),lerp(B,C,.55),lerp(lerp(A,C,.55),lerp(B,C,.55),.5)])}" fill="#f6c33b" opacity=".8"/>`;
+  return SVGW(s)}
+function scBeds(P){let s=BG('#a9d67e');for(let i=0;i<14;i++)s+=`<circle cx="${rnd(5,335)}" cy="${rnd(5,225)}" r="${rnd(2,4)}" fill="#8cc163"/>`;
+  [T3,T3b].forEach(t=>{const Q=Q3(P,t),xs=Q.map(p=>p.x),ys=Q.map(p=>p.y);s+=`<polygon points="${pp(Q)}" fill="#7a4e2d" stroke="#9aa0a6" stroke-width="7" stroke-linejoin="round"/>`;
+    const FC=['#e5533d','#ffd54a','#f29bb5','#b48cf2','#ffffff','#ff8c3a'];let k=0;
+    for(let n=0;n<240&&k<(t===T3?10:22);n++){const p=V(rnd(Math.min(...xs),Math.max(...xs)),rnd(Math.min(...ys),Math.max(...ys)));
+      if(inPoly(p,Q)&&Q.every((q,i)=>lineDist(p,q,Q[(i+1)%3])>8)){s+=`<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="4.5" fill="${FC[k%6]}"/><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="1.6" fill="#ffd54a"/>`;k++}}});
+  return SVGW(s)}
+function lineDist(p,a,b){const u=unit(a,b);return Math.abs((p.x-a.x)*u.y-(p.y-a.y)*u.x)}
+
+
+/* ---------- 1. пояснення: урок крок за кроком ---------- */
+const Lp=(kv,o={})=>pairP(o.sh||S345,kv,o);
+const sd=(a,b,t,c)=>({a,b,t,c});
+const LES=[
+  {h:'Однакова форма',f:()=>scPennant(pairP([[0,3],[0,-3],[8,0]],1.7,{gap:4})),
+    p:['Подивись на два вимпели. Вони однакової <b>форми</b>, але різного <b>розміру</b>.','Так буває часто: фото і його збільшена копія, модель літака і справжній літак, мапа і місцевість.','У геометрії фігури однакової форми називають <b>подібними</b>. Наприклад, усі квадрати подібні між собою, усі кола — теж.']},
+  {h:'Збільшимо трикутник',f:st=>{const P=Lp(2);return tri(P,{tris:st?TT:[T3],sides:[sd('A','B','4'),sd('B','C','3'),sd('A','C','5'),...(st?[sd('A1','B1','8','c2'),sd('B1','C1','6','c2'),sd('A1','C1','10','c2')]:[])]})},
+    p:['Ось трикутник ABC зі сторонами 3 см, 4 см і 5 см.','Збільшимо <b>кожну</b> сторону в 2 рази: 6 см, 8 см і 10 см. Отримали трикутник A₁B₁C₁.','Форма не змінилась, змінився лише розмір. Такі трикутники <b>подібні</b>.'],
+    q:{t:'Сторони трикутника 2 см, 3 см і 4 см. Якими стануть сторони, якщо кожну збільшити в 3 рази?',o:['6, 9 і 12 см','5, 6 і 7 см','6, 3 і 4 см'],a:0,ok:'Так! 2 · 3 = 6,  3 · 3 = 9,  4 · 3 = 12.',no:'Кожну сторону треба помножити на 3:  2 · 3,  3 · 3,  4 · 3.'}},
+  {h:'А так — не подібні',f:()=>{const a=shp(S345),b=shp([[0,0],[7.6,0],[7.6,3]]),P={};T3.forEach((k,i)=>{P[k]=a[i];P[T3b[i]]=V(b[i].x+7,b[i].y)});return tri(fitAll(P,340,230,30),{tris:TT})},
+    p:['Розтягнемо трикутник лише в ширину.','Сторони збільшились <b>неоднаково</b>, і форма змінилась: трикутник «сплющився».','Такі трикутники <b>не подібні</b>. У подібних трикутниках усі сторони змінюються в однакову кількість разів.'],
+    q:{t:'Чи подібні трикутники зі сторонами 3, 4, 5 см і 4, 5, 6 см?',o:['Так','Ні'],a:1,ok:'Правильно! До кожної сторони додали 1, а не помножили на одне число. Форма інша.',no:'Подумай: 4 : 3 і 6 : 5 — різні числа. Сторони збільшились неоднаково, тож трикутники не подібні.'}},
+  {h:'Кути не змінюються',f:st=>{const P=Lp(1.8);const L=['37°','90°','53°'];return tri(P,{tris:TT,eq:st>0,angs:st>0?[...T3,...T3b].map((k,i)=>({v:k,t:L[i%3],c:['c1','c2','c3'][i%3],n:i%3+1})):[]})},
+    p:['Порівняй кути двох подібних трикутників.','∠A = ∠A₁,  ∠B = ∠B₁,  ∠C = ∠C₁. Рівні кути позначено однаковими дужками.','Коли трикутник збільшують чи зменшують, кути <b>не змінюються</b>.']},
+  {h:'Означення',f:()=>tri(Lp(1.8),{tris:TT,eq:true,sides:[sd('A','B','4'),sd('B','C','3'),sd('A','C','5'),sd('A1','B1','8','c2'),sd('B1','C1','6','c2'),sd('A1','C1','10','c2')]}),
+    p:['Запам\'ятай означення:','<span class="def">Два трикутники називають <b>подібними</b>, якщо кути одного відповідно дорівнюють кутам другого і сторони одного пропорційні відповідним сторонам другого.</span>','Простіше: 1) кути рівні; 2) усі сторони збільшені (або зменшені) в однакову кількість разів.']},
+  {h:'Як записати',f:()=>tri(pairP(SH[0],1.5,{rot:180}),{tris:TT,eq:true,n:{A1:'M',B1:'N',C1:'K'}}),
+    p:['Подібність позначають знаком ∼:  ΔABC ∼ ΔMNK.','Порядок букв важливий! Перша буква відповідає першій, друга — другій, третя — третій:  A і M,  B і N,  C і K.','Тому ∠A = ∠M,  ∠B = ∠N,  ∠C = ∠K, навіть якщо другий трикутник повернуто.'],
+    q:{t:'ΔABC ∼ ΔMNK. Який кут дорівнює ∠C?',o:['∠M','∠N','∠K'],a:2,ok:'Так! C — третя буква в ABC, K — третя в MNK.',no:'Дивись на місце букви: C — третя в ABC, тож шукаємо третю букву в MNK.'}},
+  {h:'Відповідні сторони',f:()=>tri(pairP(SH[0],1.5,{rot:180}),{tris:TT,hl:[['A','B','c1'],['A1','B1','c1'],['B','C','c2'],['B1','C1','c2'],['A','C','c3'],['A1','C1','c3']]}),
+    p:['Сторони, що з\'єднують відповідні вершини, називають <b>відповідними</b>.','AB і A₁B₁,  BC і B₁C₁,  AC і A₁C₁ — відповідні сторони (вони одного кольору).','Відповідна сторона лежить навпроти рівного кута.'],
+    q:{t:'ΔABC ∼ ΔA₁B₁C₁. Яка сторона відповідає стороні BC?',o:['A₁B₁','B₁C₁','A₁C₁'],a:1,ok:'Так! B і B₁, C і C₁ — відповідні вершини.',no:'BC з\'єднує вершини B і C, тож шукаємо сторону, що з\'єднує B₁ і C₁.'}},
+  {h:'Коефіцієнт подібності',f:()=>tri(Lp(.5),{tris:TT,sides:[sd('A','B','8'),sd('B','C','6'),sd('A','C','10'),sd('A1','B1','4','c2'),sd('B1','C1','3','c2'),sd('A1','C1','5','c2')]}),
+    p:['Поділимо кожну сторону першого трикутника на відповідну сторону другого:','AB : A₁B₁ = 8 : 4 = 2,    BC : B₁C₁ = 6 : 3 = 2,    AC : A₁C₁ = 10 : 5 = 2.','Число однакове! Його називають <b>коефіцієнтом подібності</b> і позначають k. Тут k = 2.','Якщо k = 1, трикутники рівні.'],
+    q:{t:'ΔABC ∼ ΔA₁B₁C₁,  AB = 15 см,  A₁B₁ = 5 см. Знайдіть k.',o:['3','10','20'],a:0,ok:'Так: k = 15 : 5 = 3.',no:'k = AB : A₁B₁ = 15 : 5.'}},
+  {h:'Як знайти сторону',f:st=>tri(Lp(2.6),{tris:TT,sides:[sd('A','B','4'),sd('B','C','3'),sd('A','C',st>1?'5':'?',st>1?'c1':'q'),sd('A1','B1','12','c2'),sd('B1','C1',st>0?'9':'?',st>0?'c2':'q'),sd('A1','C1','15','c2')]}),
+    p:['Невідому сторону знаходимо з <b>пропорції</b> відповідних сторін:  AB : A₁B₁ = BC : B₁C₁ = AC : A₁C₁.','Знайдемо B₁C₁. Беремо відношення, де все відомо, і відношення з невідомою:  4 : 12 = 3 : B₁C₁.  За основною властивістю пропорції:  4 · B₁C₁ = 12 · 3,  B₁C₁ = 36 : 4 = 9 см.','Так само AC:  4 : 12 = AC : 15,  12 · AC = 4 · 15,  AC = 60 : 12 = 5 см.'],
+    q:{t:'ΔABC ∼ ΔA₁B₁C₁,  AB = 2 см,  A₁B₁ = 6 см,  BC = 5 см. Яка пропорція допоможе знайти B₁C₁?',o:['2 : 6 = 5 : B₁C₁','2 : 6 = B₁C₁ : 5','6 : 2 = 5 : B₁C₁'],a:0,ok:'Так: у кожному відношенні зверху сторона ABC, знизу відповідна сторона A₁B₁C₁.  2 · B₁C₁ = 6 · 5,  B₁C₁ = 30 : 2 = 15 см.',no:'Зверху — сторони трикутника ABC, знизу — відповідні сторони A₁B₁C₁:  AB : A₁B₁ = BC : B₁C₁.'}},
+  {h:'Периметри',f:()=>tri(Lp(2),{tris:TT,sides:[sd('A','B','4'),sd('B','C','3'),sd('A','C','5'),sd('A1','B1','8','c2'),sd('B1','C1','6','c2'),sd('A1','C1','10','c2')]}),
+    p:['Периметр першого: 3 + 4 + 5 = 12 см. Периметр другого: 6 + 8 + 10 = 24 см.','24 : 12 = 2 — це і є k!','<b>Відношення периметрів подібних трикутників дорівнює коефіцієнту подібності.</b>'],
+    q:{t:'Трикутники подібні, більший у 3 рази більший за менший. Периметр меншого 10 см. Знайдіть периметр більшого.',o:['30 см','13 см','10 см'],a:0,ok:'Так: 10 · 3 = 30 см.',no:'Периметр збільшується в стільки ж разів, що й сторони: 10 · 3.'}},
+  {h:'Сторони відносяться як…',f:st=>tri(oneP(bySides(7,4,9)),{sides:[sd('A','B',st>2?'9x = 27':'9x','q'),sd('A','C',st>3?'4x = 12':'4x'),sd('B','C',st>3?'7x = 21':'7x')]}),
+    p:['Задача. Сторони трикутника відносяться як 4 ∶ 7 ∶ 9. Найбільша сторона подібного трикутника — 27 см. Знайдіть інші сторони.','У подібного трикутника сторони відносяться так само. Позначимо їх 4x, 7x і 9x.','Найбільша сторона: 9x = 27,  x = 27 : 9 = 3.','Інші сторони: 4 · 3 = 12 см,  7 · 3 = 21 см.  <b>Відповідь:</b> 12 см і 21 см.']},
+  {h:'Підсумок',f:()=>tri(pairP(SH[1],1.6),{tris:TT,eq:true}),
+    p:['<b>Подібні трикутники</b>: кути рівні, сторони пропорційні.','ΔABC ∼ ΔA₁B₁C₁: порядок букв показує відповідні вершини і сторони.','k = AB : A₁B₁ = BC : B₁C₁ = AC : A₁C₁.','Невідому сторону знаходимо з пропорції відповідних сторін. Периметри відносяться як k.','Тепер переходь до <b>Тренування</b>!']}
+];
+const LS={i:0,st:0,ans:{}};
+function lsDraw(){const L=LES[LS.i],last=LS.i===LES.length-1,full=LS.st>=L.p.length-1;
+  $('lsDots').innerHTML=LES.map((x,j)=>`<i class="${j===LS.i?'cur':j<LS.i||LS.ans[j]!==undefined?'ok':''}" title="${x.h}"></i>`).join('');
+  $('lsNum').textContent=`(крок ${LS.i+1} з ${LES.length})`;
+  $('lsH').textContent=L.h;$('lsFig').innerHTML=L.f(LS.st);
+  $('lsP').innerHTML=L.p.slice(0,LS.st+1).map((x,j)=>`<p class="bub${j===LS.st?' new':''}">${FX(x)}</p>`).join('');
+  let q='';if(L.q&&full){const a=LS.ans[LS.i];
+    q=`<div class="lq"><p class="qt"><b>Перевір себе.</b> ${FX(L.q.t)}</p><div class="opts">${L.q.o.map((o,j)=>`<button data-q="${j}" class="${a===undefined?'':j===L.q.a?'right':j===a?'wrong':''}" ${a!==undefined?'disabled':''}>${LAB[j]}. ${FX(o)}</button>`).join('')}</div>`+
+      (a!==undefined?`<div class="fb ${a===L.q.a?'ok':'no'}"><span class="ttl">${a===L.q.a?'Правильно!':'Не зовсім.'}</span>${FX(a===L.q.a?L.q.ok:L.q.no)}</div>`:'')+`</div>`}
+  $('lsQ').innerHTML=q;
+  $('lsQ').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{LS.ans[LS.i]=+b.dataset.q;lsDraw()});
+  $('lsPrev').disabled=LS.i===0&&LS.st===0;
+  $('lsNext').textContent=full?(last?'До тренування →':'Наступний крок →'):'Далі ▶';
+  $('lsDots').querySelectorAll('i').forEach((d,j)=>d.onclick=()=>{LS.i=j;LS.st=0;lsDraw()})}
+$('lsNext').onclick=()=>{const L=LES[LS.i];if(LS.st<L.p.length-1){LS.st++;lsDraw();return}
+  if(LS.i===LES.length-1){openTab($('t-tr'));return}LS.i++;LS.st=0;lsDraw();if(window.innerWidth<=820)window.scrollTo(0,0)};
+$('lsPrev').onclick=()=>{if(LS.st>0)LS.st--;else if(LS.i>0){LS.i--;LS.st=LES[LS.i].p.length-1}lsDraw()};
+
+
+
+/* ---------- генератори завдань: 5 видів × 2 рівні ---------- */
+const NM=[{},{A1:'M',B1:'N',C1:'K'},{A:'K',B:'L',C:'M',A1:'K₁',B1:'L₁',C1:'M₁'},{A:'D',B:'E',C:'F',A1:'P',B1:'Q',C1:'R'}];
+function nms(){const N=pick([NM[0],NM[0],NM[1],NM[2],NM[3]]),m=k=>N[k]||DN(k);
+  return{N,m,t1:'Δ'+T3.map(m).join(''),t2:'Δ'+T3b.map(m).join(''),s:x=>x.match(/[ABC]1?/g).map(m).join('')}}
+const POS=['першому','другому','третьому'];
+const SRC=[[3,4,5],[2,3,4],[4,5,6],[3,5,6],[4,6,7],[5,6,8]];
+const sides3=t=>t.map(x=>x+' см').join(', ');
+const one=(Q,o={})=>tri(fitAll((()=>{const P={};T3.forEach((k,i)=>P[k]=Q[i]);return P})(),340,230,o.m??22),Object.assign({nol:true},o));
+const ROT=()=>pick([[0,false],[180,false],[0,true],[90,false]]);
+const GEN={};
+GEN.rec=[[
+  ()=>{const S=shp(pick(SH)),tr=Q=>{const [r,f]=ROT();return place(Q,1,r,f)};
+    const sim=tr(S),wx=tr(S.map(p=>V(p.x*1.8,p.y))),wy=tr(S.map(p=>V(p.x,p.y*1.9))),ap=tr(S.map((p,i)=>i===2?V(p.x+2.6,p.y*.8):p));
+    const f=[one(sim),one(wx),one(wy),one(ap)],ord=shuffle([0,1,2,3]),ans=ord.indexOf(0);
+    return{title:'Знайди подібний',text:`Який трикутник подібний до трикутника ABC?<span class="fig fbfig" style="display:block">${one(S,{nol:false,m:26})}</span>`,pics:true,opts:ord.map(i=>f[i]),ans,
+      steps:['Подібні трикутники мають однакову форму. Трикутник можна збільшити, зменшити, повернути — форма лишиться та сама.','Якщо трикутник розтягнули лише в один бік, кути змінились, і форма вже інша.',`Однакову форму з ABC має трикутник на малюнку ${LAB[ans]}.`],sol:`Малюнок ${LAB[ans]}: та сама форма, інший розмір.`}},
+  ()=>{const b=pick(SRC),k=rnd(2,3),r=b.map(x=>x*k),o=[sides3(r),sides3(b.map(x=>x+k)),sides3(b.map(x=>x+10)),sides3([b[0]*k,b[1]*k,b[2]*(k+1)])],opts=shuffle(o);
+    return{title:'Сторони подібного',text:`Сторони трикутника: ${sides3(b)}. Які сторони може мати подібний до нього трикутник?`,opts,ans:opts.indexOf(o[0]),
+      steps:['У подібних трикутниках усі сторони збільшені (або зменшені) в однакову кількість разів.','Поділи кожну сторону варіанта на відповідну сторону даного трикутника. Мають вийти однакові числа.',`${r[0]} : ${b[0]} = ${r[1]} : ${b[1]} = ${r[2]} : ${b[2]} = ${k}. Підходить ${sides3(r)}.`],sol:`${sides3(r)}: кожна сторона більша в ${k} рази.`}}],[
+  ()=>{const S=pick([
+      ['Будь-які два рівносторонні трикутники подібні.',0,'Так: у них усі кути по 60°, а сторони кожного рівні між собою, тому пропорційні.'],
+      ['Рівні трикутники є подібними.',0,'Так: кути рівні, сторони пропорційні з k = 1.'],
+      ['Якщо трикутники подібні, то їхні відповідні кути рівні.',0,'Так: це частина означення подібності.'],
+      ['Якщо трикутники подібні, то їхні відповідні сторони рівні.',1,'Ні: сторони пропорційні (більші чи менші в k разів), а рівні вони лише при k = 1.'],
+      ['Будь-які два прямокутні трикутники подібні.',1,'Ні: прямий кут однаковий, але інші кути можуть бути різні (наприклад, 30° і 45°).'],
+      ['Будь-які два рівнобедрені трикутники подібні.',1,'Ні: кути при основі можуть бути різні, тоді й форма різна.'],
+      ['Якщо трикутник збільшити в 3 рази, його кути теж збільшаться в 3 рази.',1,'Ні: при збільшенні трикутника кути не змінюються, змінюються лише сторони.']]);
+    return{title:'Так чи ні?',text:S[0],opts:YN,ans:S[1],steps:['Подібні трикутники: кути рівні, сторони пропорційні (однакове відношення k).',S[2]],sol:S[2]}},
+  ()=>{const b=pick(SRC),k=rnd(2,4),yes=Math.random()<.5,r=yes?b.map(x=>x*k):pick([b.map(x=>x+k),[b[0]*k,b[1]*k,b[2]*k+pick([-1,1])]]);
+    const q=r.map((x,i)=>x+' : '+b[i]).join(',  ');
+    return{title:'Чи подібні?',text:`Чи подібні трикутники зі сторонами ${b.join(', ')} см і ${r.join(', ')} см?`,opts:YN,ans:yes?0:1,
+      steps:['Трикутники подібні, якщо всі відношення відповідних сторін однакові.',`Порівняй:  ${q}.`,yes?`Усі відношення дорівнюють ${k}, тому трикутники подібні.`:'Відношення різні, тому трикутники не подібні.'],
+      sol:yes?`Так: кожне відношення дорівнює ${k}.`:'Ні: відношення сторін різні.'}}]];
+/* --- побудова на клітинках --- */
+function conTask(k,a,h,cx,A0,A10){const st=24,ox=2,oy=7,g=(x,y)=>V(ox+x*st,oy+y*st),u=k===.5?.5:k;
+  const A=A0,B=[A0[0]+a,A0[1]],C=[A0[0]+cx,A0[1]-h],A1=A10,B1=[A10[0]+a*u,A10[1]],C1=[A10[0]+cx*u,A10[1]-h*u];
+  let cand=[C1,[A10[0]+cx*u,A10[1]-h],[A10[0]+cx,A10[1]-h*u],[C1[0]+1,C1[1]],[C1[0]-1,C1[1]],[C1[0],C1[1]-1],[C1[0],C1[1]+1],[C1[0]+1,C1[1]-1]];
+  cand=cand.filter((c,i,arr)=>c[0]>=0&&c[0]<=14&&c[1]>=0&&c[1]<A10[1]&&arr.findIndex(d=>d[0]===c[0]&&d[1]===c[1])===i&&(i===0||!(c[0]===C1[0]&&c[1]===C1[1]))&&(i===0||!(c[0]===A10[0]+(a-cx)*u&&c[1]===C1[1])));
+  const keep=[cand[0],...shuffle(cand.slice(1)).slice(0,3)],pts=keep.map((c,i)=>({id:'X'+i,p:g(...c)}));
+  const P={A:g(...A),B:g(...B),C:g(...C),A1:g(...A1),B1:g(...B1),C1:g(...C1)};
+  let grid='';for(let x=0;x<=14;x++)grid+=`<line class="gr" x1="${ox+x*st}" y1="${oy}" x2="${ox+x*st}" y2="${oy+9*st}"/>`;for(let y=0;y<=9;y++)grid+=`<line class="gr" x1="${ox}" y1="${oy+y*st}" x2="${ox+14*st}" y2="${oy+y*st}"/>`;
+  const big=k>1,ks=k===.5?'2 рази менший':`${k} ${plural(k,'раз','рази','разів')} більший`,cl=n=>n+' '+plural(n,'клітинку','клітинки','клітинок');
+  const dx=cx*u,dy=h*u,where=dx?`на ${cl(dx)} праворуч і на ${cl(dy)} вгору`:`на ${cl(dy)} прямо вгору`;
+  return pkTask({title:'Добудуй подібний',text:`Трикутник A₁B₁C₁ має бути подібний до ABC, сторона A₁B₁ відповідає AB. Натисни на точку, де має бути вершина C₁.`,pts,target:['X0'],
+    why:{_:'З цією вершиною сторони змінились неоднаково: форма інша, трикутник не подібний.'},
+    draw:post=>tri(P,{tris:[T3],pre:grid,segs:[['A1','B1','seg']],dots:['A','B','C','A1','B1'],lab:['A1','B1'],off:{A:[-4,14],B:[4,14],C:[0,-14],A1:[-4,14],B1:[4,14]},post}),
+    rev:()=>`<polygon class="so" style="stroke:var(--f2)" points="${pp([P.A1,P.B1,P.C1])}"/>`,
+    steps:[`Порахуй клітинки: AB = ${a}, A₁B₁ = ${a*u}. Отже, A₁B₁C₁ у ${ks}.`,`Від A до C: ${cx?`${cl(cx)} праворуч і `:''}${cl(h)} вгору. Для C₁ ${big?'помнож':'поділи'} ці числа на ${k===.5?2:k}.`,`C₁ — ${where} від A₁.`],
+    sol:`C₁ — ${where} від A₁.`})}
+GEN.con=[[
+  ()=>{const a=rnd(2,3),h=rnd(2,3),cx=rnd(0,a);return conTask(2,a,h,cx,[1,8],[a+3,8])}],[
+  ()=>{const a=pick([4,6]),h=pick([4,6]),cx=pick([0,2,4,6].filter(x=>x<=a));return conTask(.5,a,h,cx,[0,8],[a+3,8])},
+  ()=>{const a=rnd(1,2),h=2,cx=rnd(0,a);return conTask(3,a,h,cx,[1,8],[a+3,8])}]];
+/* --- кути --- */
+const angFig=(N,lab,o={})=>{const [r,f]=ROT();const P=pairP(pick(SH),1.2,{rot:r,fl:f,gap:3});
+  return tri(P,{tris:TT,n:N,angs:Object.keys(lab).map(k=>({v:k,t:lab[k],c:lab[k]==='?'?'c2':'c1'}))})};
+GEN.ang=[[
+  ()=>{const {N,m,t1,t2}=nms(),i=rnd(0,2),g=T3[i],o=T3b.map(k=>'∠'+m(k)),opts=shuffle(o);
+    return{title:'Відповідні кути',text:`${t1} ∼ ${t2}. Який кут дорівнює ∠${m(g)}?`,fig:angFig(N,{}),opts,ans:opts.indexOf(o[i]),
+      steps:['У записі подібності вершини стоять у відповідному порядку.',`${m(g)} стоїть на ${POS[i]} місці в ${t1}. На ${POS[i]} місці в ${t2} стоїть ${m(T3b[i])}.`,`Отже, ∠${m(g)} = ∠${m(T3b[i])}.`],sol:`∠${m(g)} = ∠${m(T3b[i])}`}},
+  ()=>{const {N,m,t1,t2}=nms(),i=rnd(0,2),g=T3[i],x=5*rnd(7,22);
+    return{title:'Рівний кут',text:`${t1} ∼ ${t2},  ∠${m(g)} = ${x}°. Знайдіть ∠${m(T3b[i])}.`,fig:angFig(N,{[g]:x+'°',[T3b[i]]:'?'}),inputs:[DEG('∠'+m(T3b[i]),x)],
+      steps:['У подібних трикутниках відповідні кути рівні.',`${m(g)} і ${m(T3b[i])} стоять на ${POS[i]} місці — це відповідні вершини.`,`∠${m(T3b[i])} = ∠${m(g)} = ${x}°.`],sol:`∠${m(T3b[i])} = ${x}°`}}],[
+  ()=>{const {N,m,t1,t2}=nms(),x=5*rnd(6,14),y=5*rnd(8,16),z=180-x-y;
+    return{title:'Кути обох трикутників',text:`${t1} ∼ ${t2},  ∠${m('A1')} = ${x}°,  ∠${m('B')} = ${y}°. Знайдіть ∠${m('A')} і ∠${m('C1')}.`,fig:angFig(N,{A1:x+'°',B:y+'°',A:'?',C1:'?'}),inputs:[DEG('∠'+m('A'),x),DEG('∠'+m('C1'),z)],
+      steps:[`Відповідні кути рівні: ∠${m('A')} = ∠${m('A1')} = ${x}°,  ∠${m('B1')} = ∠${m('B')} = ${y}°.`,'Сума кутів трикутника — 180°.',`∠${m('C1')} = 180° − ${x}° − ${y}° = ${z}°.`],sol:`∠${m('A')} = ${x}°,  ∠${m('C1')} = ${z}°`}},
+  ()=>{const {N,m,t1,t2}=nms(),x=5*rnd(6,14),y=5*rnd(8,16),z=180-x-y;
+    return{title:'Усі кути другого',text:`${t1} ∼ ${t2},  ∠${m('A')} = ${x}°,  ∠${m('B')} = ${y}°. Знайдіть кути трикутника ${t2.slice(1)}.`,fig:angFig(N,{A:x+'°',B:y+'°',A1:'?',B1:'?',C1:'?'}),
+      inputs:[DEG('∠'+m('A1'),x),DEG('∠'+m('B1'),y),DEG('∠'+m('C1'),z)],
+      steps:[`Спочатку третій кут: ∠${m('C')} = 180° − ${x}° − ${y}° = ${z}°.`,'Відповідні кути подібних трикутників рівні.',`∠${m('A1')} = ${x}°,  ∠${m('B1')} = ${y}°,  ∠${m('C1')} = ${z}°.`],sol:`${x}°, ${y}°, ${z}°`}}]];
+/* --- сторони і k --- */
+const sideFig=(N,lab,kv)=>{const P=pairP(pick(SH),kv);return tri(P,{tris:TT,n:N,sides:Object.keys(lab).map(s=>({a:s.match(/[ABC]1?/g)[0],b:s.match(/[ABC]1?/g)[1],t:lab[s],c:lab[s]==='?'?'q':s.includes('1')?'c2':'c1'}))})};
+GEN.side=[[
+  ()=>{const {N,t1,t2,s}=nms(),a=rnd(2,9),k=rnd(2,5);
+    return{title:'Коефіцієнт подібності',text:`${t1} ∼ ${t2},  ${s('AB')} = ${a*k} см,  ${s('A1B1')} = ${a} см. Знайдіть коефіцієнт подібності k = ${s('AB')} : ${s('A1B1')}.`,fig:sideFig(N,{AB:a*k+' см',A1B1:a+' см'},.55),inputs:[UN('k',k,'')],
+      steps:[`${s('AB')} і ${s('A1B1')} — відповідні сторони.`,'k — відношення відповідних сторін.',`k = ${a*k} : ${a} = ${k}.`],sol:`k = ${a*k} : ${a} = ${k}`}},
+  ()=>{const {N,t1,t2,s}=nms(),o=[`${s('AB')} : ${s('A1B1')} = ${s('BC')} : ${s('B1C1')}`,`${s('AB')} : ${s('A1B1')} = ${s('BC')} : ${s('A1C1')}`,`${s('AB')} : ${s('B1C1')} = ${s('BC')} : ${s('A1B1')}`,`${s('AC')} : ${s('A1B1')} = ${s('BC')} : ${s('B1C1')}`],opts=shuffle(o);
+    return{title:'Правильна пропорція',text:`${t1} ∼ ${t2}. Яка рівність правильна?`,fig:sideFig(N,{},1.5),opts,ans:opts.indexOf(o[0]),
+      steps:['Відношення беремо лише для <b>відповідних</b> сторін.',`Відповідні: ${s('AB')} і ${s('A1B1')},  ${s('BC')} і ${s('B1C1')},  ${s('AC')} і ${s('A1C1')}.`,`Правильно: ${o[0]}.`],sol:o[0]}},
+  ()=>{const {N,t1,t2,s}=nms(),a=rnd(2,9),k=rnd(2,4);
+    return{title:'Сторона за k',text:`${t1} ∼ ${t2},  k = ${s('AC')} : ${s('A1C1')} = ${k},  ${s('A1C1')} = ${a} см. Знайдіть ${s('AC')}.`,fig:sideFig(N,{A1C1:a+' см',AC:'?'},.55),inputs:[CM(s('AC'),a*k)],
+      steps:[`За умовою ${s('AC')} : ${s('A1C1')} = ${k}. Підставимо ${s('A1C1')} = ${a}:  ${s('AC')} : ${a} = ${k}.`,'Невідоме ділене дорівнює частці, помноженій на дільник.',`${s('AC')} = ${k} · ${a} = ${a*k} (см).`],sol:`${s('AC')} = ${a*k} см`}}],[
+  ()=>{const {N,t1,t2,s}=nms(),b=pick(SRC),k=rnd(2,3),B=b.map(x=>x*k);
+    return{title:'Дві сторони',text:`${t1} ∼ ${t2},  ${s('AB')} = ${B[0]} см,  ${s('BC')} = ${B[1]} см,  ${s('AC')} = ${B[2]} см,  ${s('A1B1')} = ${b[0]} см. Знайдіть ${s('B1C1')} і ${s('A1C1')}.`,
+      fig:sideFig(N,{AB:B[0],BC:B[1],AC:B[2],A1B1:b[0],B1C1:'?',A1C1:'?'},.55),inputs:[CM(s('B1C1'),b[1]),CM(s('A1C1'),b[2])],
+      steps:[`Пропорція відповідних сторін:  ${s('AB')} : ${s('A1B1')} = ${s('BC')} : ${s('B1C1')} = ${s('AC')} : ${s('A1C1')}.`,`${B[0]} : ${b[0]} = ${B[1]} : ${s('B1C1')},  ${B[0]} · ${s('B1C1')} = ${b[0]} · ${B[1]},  ${s('B1C1')} = ${b[0]*B[1]} : ${B[0]} = ${b[1]} (см).`,`${B[0]} : ${b[0]} = ${B[2]} : ${s('A1C1')},  ${B[0]} · ${s('A1C1')} = ${b[0]} · ${B[2]},  ${s('A1C1')} = ${b[0]*B[2]} : ${B[0]} = ${b[2]} (см).`],sol:`${s('B1C1')} = ${b[1]} см,  ${s('A1C1')} = ${b[2]} см`}},
+  ()=>{const {N,t1,t2,s}=nms(),b=pick(SRC),k=rnd(2,4),B=b.map(x=>x*k);
+    return{title:'Сторони більшого',text:`${t1} ∼ ${t2},  ${s('AB')} = ${b[0]} см,  ${s('BC')} = ${b[1]} см,  ${s('AC')} = ${b[2]} см,  ${s('A1B1')} = ${B[0]} см. Знайдіть ${s('B1C1')} і ${s('A1C1')}.`,
+      fig:sideFig(N,{AB:b[0],BC:b[1],AC:b[2],A1B1:B[0],B1C1:'?',A1C1:'?'},1.8),inputs:[CM(s('B1C1'),B[1]),CM(s('A1C1'),B[2])],
+      steps:[`Пропорція відповідних сторін:  ${s('AB')} : ${s('A1B1')} = ${s('BC')} : ${s('B1C1')} = ${s('AC')} : ${s('A1C1')}.`,`${b[0]} : ${B[0]} = ${b[1]} : ${s('B1C1')},  ${b[0]} · ${s('B1C1')} = ${B[0]} · ${b[1]},  ${s('B1C1')} = ${B[0]*b[1]} : ${b[0]} = ${B[1]} (см).`,`${b[0]} : ${B[0]} = ${b[2]} : ${s('A1C1')},  ${b[0]} · ${s('A1C1')} = ${B[0]} · ${b[2]},  ${s('A1C1')} = ${B[0]*b[2]} : ${b[0]} = ${B[2]} (см).`],sol:`${s('B1C1')} = ${B[1]} см,  ${s('A1C1')} = ${B[2]} см`}},
+  ()=>{const {N,t1,t2,s}=nms(),b=pick(SRC),k=rnd(2,4),p=b[0]+b[1]+b[2];
+    return{title:'Периметр подібного',text:`${t1} ∼ ${t2}. Сторони ${t1.slice(1)}: ${sides3(b)}. ${s('A1B1')} : ${s('AB')} = ${k}. Знайдіть периметр трикутника ${t2.slice(1)}.`,fig:sideFig(N,{AB:b[0],BC:b[1],AC:b[2]},1.8),inputs:[CM('P',p*k)],
+      steps:[`Периметр ${t1.slice(1)}: ${b[0]} + ${b[1]} + ${b[2]} = ${p} (см).`,'Периметри подібних трикутників відносяться як k.',`P = ${p} · ${k} = ${p*k} (см).`],sol:`P = ${p} · ${k} = ${p*k} см`}}]];
+/* --- задачі з життя (сюжетний малюнок → креслення) --- */
+const SDX=(a,b,t,c)=>({a,b,t,c:c||(t==='?'?'q':'c1')});
+const LIFE=[
+  ()=>{const a=pick([6,8,10,12]),b=pick([15,20,25]),k=rnd(2,4),P=pairP([[0,3],[0,-3],[8,0]],1.7,{gap:4});
+    return{title:'Шкільний вимпел',text:`Шкільний вимпел ABC — рівнобедрений трикутник з основою AB = ${a} см і бічними сторонами AC = BC = ${b} см. Для спортзалу зробили подібний вимпел A₁B₁C₁ з основою A₁B₁ = ${a*k} см. Знайдіть бічні сторони великого вимпела.`,
+      fig:MORPH(scPennant(P),tri(P,{tris:TT,sides:[SDX('A','B',a),SDX('A','C',b),SDX('A1','B1',a*k),SDX('A1','C1','?'),SDX('B1','C1','?')]})),inputs:[CM('A₁C₁',b*k),CM('B₁C₁',b*k)],
+      steps:['Вимпели подібні: AB : A₁B₁ = AC : A₁C₁.',`${a} : ${a*k} = ${b} : A₁C₁,  ${a} · A₁C₁ = ${a*k} · ${b},  A₁C₁ = ${a*k*b} : ${a} = ${b*k} (см).`,`Великий вимпел теж рівнобедрений: B₁C₁ = A₁C₁ = ${b*k} см.`],sol:`A₁C₁ = B₁C₁ = ${b*k} см`}},
+  ()=>{const [w,k]=pick([[30,20],[40,15],[25,40],[20,40],[50,12],[30,30]]),RM=w*k/100,x=pick([30,35,40,45]),hh=4*Math.tan(x*R);
+    const P=pairP([[0,0],[8,0],[4,hh]],1.8,{gap:3.5,alignAdd:true,add:{Z1:[0,-3.2,0],Z2:[0,-3.2,1]}});
+    return{title:'Макет хати',text:`Учні зробили макет хати. Дах макета — рівнобедрений трикутник ABC з основою AB = ${w} см і кутом при основі ${x}°. Дах справжньої хати A₁B₁C₁ подібний до нього, його основа A₁B₁ = ${RM} м. Знайдіть кут A₁ і k = A₁B₁ : AB.`,
+      fig:MORPH(scHouse(P),tri(P,{tris:TT,angs:[{v:'A',t:x+'°'},{v:'A1',t:'?',c:'c2'}],sides:[{a:'A',b:'B',t:w+' см'},{a:'A1',b:'B1',t:RM+' м'}]})),inputs:[DEG('∠A₁',x),UN('k',k,'')],
+      steps:[`Відповідні кути подібних трикутників рівні: ∠A₁ = ∠A = ${x}°.`,`Сторони порівнюємо в однакових одиницях: ${RM} м = ${RM*100} см.`,`k = ${RM*100} : ${w} = ${k}.`],sol:`∠A₁ = ${x}°,  k = ${k}`}},
+  ()=>{const s=rnd(4,6),k=pick([10,15,20]),S=s*k,P=pairP([[0,0],[6,0],[3,5.2]],.42,{gap:3.4,add:{Z1:[3,-3,0]}});
+    return{title:'Знак і магніт',text:`Дорожній знак «Увага, діти!» — рівносторонній трикутник ABC зі стороною ${S} см. Магніт-сувенір A₁B₁C₁ такої самої форми має сторону ${s} см. Знайдіть k = AB : A₁B₁ і периметр магніту.`,
+      fig:MORPH(scSign(P),tri(P,{tris:TT,sides:[SDX('A','B',S+' см'),SDX('A1','B1',s+' см')]})),inputs:[UN('k',k,''),CM('P',3*s)],
+      steps:['Знак і магніт — подібні трикутники: AB і A₁B₁ відповідні сторони.',`k = ${S} : ${s} = ${k}.`,`У рівностороннього трикутника всі сторони рівні: P = 3 · ${s} = ${3*s} (см).`],sol:`k = ${k},  P = ${3*s} см`}},
+  ()=>{const [p,q,r]=pick([[3,4,5],[2,3,4],[4,5,6],[3,5,6]]),k=rnd(2,4),P=pairP(bySides(q,p,r),1.6,{gap:3.2});
+    return{title:'Маршрут на мапі',text:`На мапі туристичний маршрут між трьома селами — трикутник ABC: AB = ${r} см, BC = ${q} см, AC = ${p} см. Справжній маршрут A₁B₁C₁ подібний до нього, його найдовша частина A₁B₁ = ${r*k} км. Знайдіть B₁C₁ і A₁C₁.`,
+      fig:MORPH(scMap(P),tri(P,{tris:TT,sides:[SDX('A','B',r),SDX('B','C',q),SDX('A','C',p),SDX('A1','B1',r*k+' км'),SDX('B1','C1','?'),SDX('A1','C1','?')]})),inputs:[UN('B₁C₁',q*k,'км'),UN('A₁C₁',p*k,'км')],
+      steps:['Мапа і місцевість подібні: AB : A₁B₁ = BC : B₁C₁ = AC : A₁C₁.',`${r} : ${r*k} = ${q} : B₁C₁,  ${r} · B₁C₁ = ${r*k} · ${q},  B₁C₁ = ${r*k*q} : ${r} = ${q*k} (км).`,`${r} : ${r*k} = ${p} : A₁C₁,  ${r} · A₁C₁ = ${r*k} · ${p},  A₁C₁ = ${r*k*p} : ${r} = ${p*k} (км).`],sol:`B₁C₁ = ${q*k} км,  A₁C₁ = ${p*k} км`}},
+  ()=>{const [a,b,c]=pick([[3,4,5],[4,7,9],[5,6,9],[3,5,7],[2,3,4]]),x=rnd(2,5);
+    const th=Math.acos((a*a+b*b-c*c)/(2*a*b)),Q=[[0,0],[a*Math.sin(th),a*Math.cos(th)],[0,b]];
+    const P=oneP(Q,{add:{Z1:[-.35*b,Math.min(0,Q[1][1])-.32*b],Z2:[Q[1][0]+.2*b,0]}});
+    return{title:'Вітрило яхти',text:`Сторони вітрила моделі яхти відносяться як ${a} ∶ ${b} ∶ ${c}. Вітрило справжньої яхти ABC подібне до нього, його найбільша сторона BC = ${c*x} дм. Знайдіть сторони AB і AC (AB — найменша).`,
+      fig:MORPH(scSail(P),tri(P,{sides:[SDX('B','C',c*x+' дм'),SDX('A','B','?'),SDX('A','C','?')]})),inputs:[UN('AB',a*x,'дм'),UN('AC',b*x,'дм')],
+      steps:[`Сторони справжнього вітрила відносяться так само. Позначимо їх ${a}x, ${b}x, ${c}x.`,`Найбільша сторона: ${c}x = ${c*x},  x = ${c*x} : ${c} = ${x}.`,`AB = ${a} · ${x} = ${a*x} (дм),  AC = ${b} · ${x} = ${b*x} (дм).`],sol:`AB = ${a*x} дм,  AC = ${b*x} дм`}},
+  ()=>{const b=pick([[2,3,4],[3,4,5],[2,4,5],[3,5,6]]),k=rnd(2,3),pr=pick([50,60,80,100]),s=b[0]+b[1]+b[2],P=pairP(bySides(b[1],b[0],b[2]),1.7,{gap:3});
+    return{title:'Дві клумби',text:`Дві трикутні клумби подібні. Сторони меншої: ${b[0]} м, ${b[1]} м, ${b[2]} м. Найбільша сторона більшої клумби — ${b[2]*k} м. Скільки метрів бордюру потрібно для більшої клумби? Скільки він коштуватиме, якщо 1 м коштує ${pr} грн?`,
+      fig:MORPH(scBeds(P),tri(P,{tris:TT,sides:[SDX('A','B',b[2]+' м'),SDX('A','C',b[0]),SDX('B','C',b[1]),SDX('A1','B1',b[2]*k+' м')]})),inputs:[UN('P',s*k,'м'),UN('ціна',s*k*pr,'грн')],
+      steps:[`k = ${b[2]*k} : ${b[2]} = ${k}: більша клумба в ${k} ${plural(k,'раз','рази','разів')} більша.`,`Периметр меншої: ${b[0]} + ${b[1]} + ${b[2]} = ${s} (м). Периметр більшої: ${s} · ${k} = ${s*k} (м).`,`Ціна: ${s*k} · ${pr} = ${s*k*pr} (грн).`],sol:`P = ${s*k} м,  ціна ${s*k*pr} грн`}}];
+GEN.app=[[LIFE[0],LIFE[1],LIFE[2]],[LIFE[3],LIFE[4],LIFE[5]]];
+const PTV={rec:1,con:1,ang:1,side:1,app:2};
+const TYP={rec:'Впізнавання',con:'Побудова',ang:'Кути',side:'Невідомі сторони',app:'Задача з життя'};
+const ORDER=[['rec',0],['rec',1],['con',0],['con',1],['ang',0],['ang',1],['side',0],['side',1],['app',0],['app',1]];
+const TRV={};
+
+function make(type,lv,avoid){const arr=GEN[type][lv];let v=rnd(0,arr.length-1);if(arr.length>1&&v===avoid)v=(v+rnd(1,arr.length-1))%arr.length;
+  const t=arr[v]();Object.assign(t,{type,lv,v,pts:PTV[type]});
+  t.text=FX(t.text);t.sol=FX(t.sol);t.steps=t.steps.map(FX);if(t.opts&&!t.pics)t.opts=t.opts.map(FX);
+  return Object.assign(t,{hintN:0,wrong:0,solved:false,shown:false,sel:null,selPts:[],vals:t.inputs?t.inputs.map(()=>''):null,marks:null,fb:''})}
+
+/* ---------- відповіді: клавіатура, вибір, точки ---------- */
+const num=s=>{s=String(s).replace(/[°\s]|см/g,'').replace(/[−–—]/g,'-').replace(',','.');return s===''||s==='-'?NaN:Number(s)};
+function insHTML(t,pref,kp){const inp=(x,i)=>`<input id="${pref}${i}" inputmode="none" autocomplete="off" enterkeyhint="done" aria-label="${strip(x.l)}">`;
+  return `<div class="ins">${t.inputs.map((x,i)=>`<label class="in"><span>${x.l} =</span>${inp(x,i)}${x.u?`<span class="u">${x.u}</span>`:''}</label>`).join('')}</div>`+
+  (kp===false?'':`<div class="kp" aria-label="клавіатура">${['7','8','9','⌫','4','5','6','−','1','2','3',',','0','→'].map(k=>`<button type="button" data-k="${k}" class="${k==='0'||k==='→'?'w':k==='⌫'?'del':''}" aria-label="${k==='⌫'?'стерти':k==='→'?'наступне поле':k==='−'?'мінус':k}">${k==='→'?'Наступне →':k}</button>`).join('')}</div>`)}
+function bindKP(box,after){const ins=[...box.querySelectorAll('.in input')];if(!ins.length)return;
+  let act=null;const setAct=el=>{act=el;ins.forEach(i=>i.classList.toggle('act',i===el))};
+  ins.forEach(i=>{i.addEventListener('focus',()=>setAct(i));i.addEventListener('click',()=>setAct(i))});setAct(ins.find(i=>i.value==='')||ins[0]);
+  box.querySelectorAll('.kp [data-k]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{if(!act||act.readOnly)return;const k=b.dataset.k;let v=act.value.replace(/[−–—]/g,'-');
+    if(k==='→'){setAct(ins[(ins.indexOf(act)+1)%ins.length]);return}
+    if(k==='⌫')v=v.slice(0,-1);else if(k==='−')v=v.startsWith('-')?v.slice(1):'-'+v;
+    else if(k===','){if(!/[,.]/.test(v))v=(v===''||v==='-'?v+'0':v)+','}else{if(v.replace('-','').length>=6)return;v=v.replace(/^(-?)0$/,'$1')+k}
+    act.value=v;act.classList.remove('ok','no');if(after)after()}})}
+function choiceHTML(t,locked,reveal){return `<div class="opts two${t.pics?' pics':''}">${t.opts.map((o,i)=>{const cl=(reveal&&i===t.ans)?'right':(i===t.wrongSel||(reveal&&i===t.sel&&i!==t.ans))?'wrong':'';
+  return `<button data-c="${i}" aria-pressed="${t.sel===i}" class="${cl}" ${locked?'disabled':''}>${t.pics?`<span class="pl">${LAB[i]}</span><div class="fig">${o}</div>`:`${LAB[i]}. ${o}`}</button>`}).join('')}</div>`}
+function pkSVG(t,reveal){const k=t.pk;let post=reveal&&k.rev?k.rev():'';
+  k.pts.forEach(c=>{const on=t.selPts.includes(c.id),ok=reveal&&k.target.includes(c.id);
+    post+=`<g class="cg" data-p="${c.id}"><circle class="hit" cx="${f1(c.p.x)}" cy="${f1(c.p.y)}" r="15"/><circle class="cand${on?' on':''}${ok?' okp':''}" cx="${f1(c.p.x)}" cy="${f1(c.p.y)}" r="${on||ok?7.5:5.5}"/></g>`});
+  return k.draw(post)}
+function conMsg(t){const k=t.pk;if(t.selPts.length<k.need)return `Обери ще ${k.need-t.selPts.length}.`;
+  const bad=t.selPts.filter(id=>!k.target.includes(id));if(!bad.length)return '';
+  if(k.need>1)return `Правильних точок: ${k.need-bad.length} з ${k.need}. `;
+  return k.why[bad[0]]||k.why._||'З цією точкою умова не виконується.'}
+function judge(t){if(t.inputs){const m=t.inputs.map((x,i)=>Math.abs(num(t.vals[i])-x.a)<1e-6);return{ok:m.every(Boolean),marks:m,got:m.filter(Boolean).length}}
+  if(t.pk){const ok=t.selPts.length===t.pk.need&&t.pk.target.every(x=>t.selPts.includes(x));return{ok}}
+  return{ok:t.sel===t.ans}}
+const ready=t=>t.inputs?t.vals.some(v=>v.trim()!==''):t.pk?t.selPts.length===t.pk.need:t.sel!==null;
+function answerShow(t){if(t.inputs){t.vals=t.inputs.map(x=>fn(x.a).replace('−','-'));t.marks=t.inputs.map(()=>'ok')}if(t.pk)t.selPts=t.pk.target.slice();if(t.opts)t.sel=t.ans}
+function taskHTML(t,pref,locked,extra){let fig=t.pk?pkSVG(t,locked&&(t.shown||t.solved)):t.fig;
+  if(fig&&fig.startsWith('<div class="morph"')){if(!t.played){fig=fig.replace('class="morph"','class="morph play"');t.played=true}}
+  const body=t.inputs?insHTML(t,pref+'i',!locked):t.opts?choiceHTML(t,locked,locked):`<p class="selst">${t.selPts.length?`Обрано точок: ${t.selPts.length} з ${t.pk.need}`:t.pk.need>1?`Обери ${t.pk.need} точки.`:'Обери одну точку.'}</p>`;
+  const main=`<h3>${t.title} <span class="lvl">${baly(t.pts)}</span></h3><p class="ttext">${t.text}</p>${body}${extra||''}`;
+  if(t.pics)return `<div>${main}</div>`;if(!fig)return `<div class="task nofig"><div>${main}</div></div>`;
+  return `<div class="task"><div class="fig${t.pk?' con':''}">${fig}</div><div>${main}</div></div>`}
+function bindTask(box,t,pref,locked,redraw,onEnter){
+  if(t.inputs){const save=()=>{t.vals=t.inputs.map((_,i)=>$(pref+'i'+i).value);t.fb='';t.marks=null};
+    t.inputs.forEach((_,i)=>{const el=$(pref+'i'+i);el.value=t.vals[i];if(t.marks)el.classList.add(t.marks[i]===true||t.marks[i]==='ok'?'ok':'no');
+      if(locked)el.readOnly=true;else{el.oninput=save;if(onEnter)el.addEventListener('keydown',e=>{if(e.key==='Enter')onEnter()})}});
+    if(!locked)bindKP(box,()=>{save();if(t.onChange)t.onChange()})}
+  if(locked)return;
+  if(t.opts)box.querySelectorAll('.opts [data-c]').forEach(b=>b.onclick=()=>{t.sel=+b.dataset.c;t.wrongSel=null;t.fb='';redraw()});
+  if(t.pk)box.querySelectorAll('[data-p]').forEach(g=>g.onclick=()=>{const id=g.dataset.p;
+    if(t.selPts.includes(id))t.selPts=t.selPts.filter(x=>x!==id);else{t.selPts.push(id);if(t.selPts.length>t.pk.need)t.selPts.shift()}t.fb='';redraw()})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('.replay');if(!b)return;const m=b.closest('.morph');m.classList.remove('play');void m.offsetWidth;m.classList.add('play')});
+/* ---------- 3. тренування ---------- */
+let TR;
+const TRORD=[['rec',0],['rec',1],['con',0],['ang',0],['ang',1],['side',0],['side',1]];
+function trNew(){const used=new Set(),tasks=[];
+  TRORD.forEach(([y,l])=>{let t,g=0;do{t=make(y,l,TRV[y+l]);g++}while(used.has(t.title)&&g<30);used.add(t.title);TRV[y+l]=t.v;tasks.push(t)});
+  shuffle([0,1,2,3,4,5]).slice(0,3).sort((a,b)=>a-b).forEach(i=>{const t=lfMake(i);t.lv=i<3?0:1;t.v=i%3;TRV['app'+t.lv]=t.v;tasks.push(t)});
+  TR={tasks,i:0};drawTR()}
+function drawTR(){const box=$('tr');if(TR.i>=TR.tasks.length)return drawTRend();
+  const t=TR.tasks[TR.i];
+  const dots=TR.tasks.map((x,i)=>`<i class="${i===TR.i?'cur':x.solved?(x.shown?'no':x.help?'help':'ok'):''}"></i>`).join('');
+  const steps=t.hintN?`<ol class="steps">${t.steps.slice(0,t.hintN).map((s,i)=>`<li><b>Крок ${i+1}.</b> ${s}</li>`).join('')}</ol>`:'';
+  box.innerHTML=`<div class="progress"><span>Завдання ${TR.i+1} з ${TR.tasks.length}</span><span>${TYP[t.type]} · рівень ${t.lv+1}</span></div><div class="dots">${dots}</div>`+
+    taskHTML(t,'r',t.solved,`${steps}<div id="trFb">${t.fb}</div><div class="row-btns" id="trBtns"></div>`);
+  bindTask(box,t,'r',t.solved,drawTR,trCheck);
+  const B=$('trBtns');
+  const nav=`<div class="row-btns"><button class="btn" id="trPrev" ${TR.i===0?'disabled':''}>← Назад</button><button class="btn" id="trFwd">${TR.i===TR.tasks.length-1?'Результат →':'Вперед →'}</button></div>`;
+  B.insertAdjacentHTML('afterend',nav);const goTo=j=>{TR.i=j;drawTR();window.scrollTo(0,0)};
+  $('trPrev').onclick=()=>{if(TR.i>0)goTo(TR.i-1)};$('trFwd').onclick=()=>goTo(TR.i+1);
+  box.querySelectorAll('.dots i').forEach((d,j)=>{d.style.cursor='pointer';d.onclick=()=>goTo(j)});
+  if(t.solved){B.innerHTML=`<button class="btn main" id="trNext">${TR.i===TR.tasks.length-1?'Результат':'Наступне завдання'}</button>`;$('trNext').onclick=()=>goTo(TR.i+1);return}
+  B.innerHTML=`<button class="btn main" id="trCheck">Перевірити</button>`+(t.hintN<t.steps.length?`<button class="btn hint" id="trHint">Крок ${t.hintN+1} з ${t.steps.length}</button>`:'')+
+    (BOARD||t.wrong>=2||t.hintN>=t.steps.length?`<button class="btn" id="trShow">${BOARD?'Показати розв\'язання':'Показати відповідь'}</button>`:'');
+  $('trCheck').onclick=trCheck;
+  if($('trHint'))$('trHint').onclick=()=>{t.hintN++;drawTR()};
+  if($('trShow'))$('trShow').onclick=()=>{t.solved=t.shown=true;t.hintN=t.steps.length;answerShow(t);
+    t.fb=`<div class="fb info"><span class="ttl">Відповідь: ${t.sol}</span>${BOARD?'':'Цього разу без балів. Перечитай кроки — у тестуванні буде схоже завдання.'}</div>`;drawTR()};
+  t.onChange=()=>{$('trCheck').disabled=!ready(t)};$('trCheck').disabled=!ready(t);
+}
+function trCheck(){const t=TR.tasks[TR.i];if(t.solved||!ready(t))return;const r=judge(t);
+  if(t.inputs)t.marks=r.marks;
+  if(r.ok){t.solved=true;t.help=t.hintN>0;const p=t.help?Math.min(1,t.pts):t.pts;award(p);t.hintN=t.steps.length;
+    t.fb=`<div class="fb ok"><span class="ttl">${pick(['Чудово!','Правильно!','Так тримати!','Точно в ціль!'])} +${baly(p)}</span>${t.help?'Молодець, що розібрався з кроками.':'Ось покрокове розв\'язання — звір зі своїм.'}</div>`}
+  else{t.wrong++;const empty=t.inputs&&t.vals.some(v=>v.trim()==='');
+    let msg=t.pk?conMsg(t):t.inputs?(empty?'Заповни всі поля.':'Перевір червоні поля.'):'Ця відповідь неправильна.';
+    if(t.hintN<t.steps.length){t.hintN++;msg+=` Подивись крок ${t.hintN}.`}
+    if(t.opts){t.wrongSel=t.sel;t.sel=null}
+    t.fb=`<div class="fb no"><span class="ttl">Ще не зовсім.</span>${msg}</div>`}
+  drawTR()}
+function drawTRend(){const n=TR.tasks.length,ok=TR.tasks.filter(t=>t.solved&&!t.shown&&!t.help).length,help=TR.tasks.filter(t=>t.help).length,sh=TR.tasks.filter(t=>t.shown).length;
+  $('tr').innerHTML=`<div class="final"><div class="big">${ok} / ${n}</div><p>самостійно${help?`, ще ${help} — з кроками`:''}${sh?`, ${sh} — з показаною відповіддю`:''}.</p>
+  <p>${ok>=9?'Блискуче! Можна йти на тестування.':ok>=5?'Добре! Пройди ще одне тренування з новими числами або спробуй тестування.':'Перечитай Пояснення й пройди тренування ще раз: числа будуть нові.'}</p>
+  <div class="row-btns" style="justify-content:center"><button class="btn main" id="trAgain">Нове тренування</button><button class="btn" id="trBack">← Назад до завдань</button><button class="btn" id="trExam">До тестування</button></div></div>`;
+  $('trBack').onclick=()=>{TR.i=TR.tasks.length-1;drawTR();window.scrollTo(0,0)};
+  $('trAgain').onclick=()=>{trNew();window.scrollTo(0,0)};$('trExam').onclick=()=>openTab($('t-ex'))}
+trNew();
+
+/* ---------- 4. тестування ---------- */
+let EX=null,STUD={n:'',c:''};
+const EXORD=[['rec',0],['rec',1],['con',0],['ang',0],['ang',1],['side',0],['side',0],['side',1],['app',0],['app',1]];
+function exStart(){const used=new Set(),tasks=EXORD.map(([y,l])=>{let t,g=0;do{t=make(y,l,TRV[y+l]);g++}while(used.has(t.title)&&g<30);used.add(t.title);return t});
+  EX={tasks,i:0,done:false,t0:Date.now(),out:0,outS:0};drawEx()}
+function exIntro(){$('ex').innerHTML=`<ul class="rules"><li>Від простого до складнішого: 2 завдання на впізнавання, 1 побудова на клітинках, 2 на кути, 3 на невідомі сторони (по 1 балу) і 2 задачі з життя (по 2 бали).</li>
+  <li>Після кожного завдання натисни «Відповісти»: одразу побачиш, чи правильно, а якщо ні — у чому помилка і як розв'язати. Змінити відповідь після цього не можна.</li><li>Не виходь з тренажера під час тестування (інші програми, вкладки): кожен вихід записується в результат для вчителя.</li><li>Оцінка = кількість балів (з 12).</li></ul>
+  ${BOARD?'':`<div class="namebox"><label>Прізвище та ім'я<input id="exName" autocomplete="name" placeholder="Наприклад, Коваленко Марія"></label><label>Клас<input id="exClass" placeholder="8-А"></label></div>`}
+  <button class="btn main" id="exGo">Почати тестування</button><div id="exNameFb"></div>`;
+  if(BOARD){$('exGo').onclick=()=>{exStart();window.scrollTo(0,0)};return}
+  try{$('exName').value=localStorage.getItem(KEY+'name')||'';$('exClass').value=localStorage.getItem(KEY+'class')||''}catch(e){}
+  $('exGo').onclick=()=>{const n=$('exName').value.trim(),c=$('exClass').value.trim();
+    if(!n){$('exNameFb').innerHTML='<div class="fb no">Впиши прізвище та ім\'я, щоб учитель знав, чий це результат.</div>';$('exName').focus();return}
+    STUD={n,c};try{localStorage.setItem(KEY+'name',n);localStorage.setItem(KEY+'class',c)}catch(e){}exStart();window.scrollTo(0,0)}}
+function exFbHTML(t){const r=judge(t),g=t.inputs?(r.ok?t.pts:(r.got>0&&t.pts>1?1:0)):(r.ok?t.pts:0);
+  const steps=`<ol class="steps">${t.steps.map((x,i)=>`<li><b>Крок ${i+1}.</b> ${x}</li>`).join('')}</ol>`;
+  if(r.ok)return `<div class="fb ok"><span class="ttl">Правильно! +${baly(g)}</span>${t.sol}</div>`;
+  let why;if(t.pk)why=t.selPts.length<t.pk.need?'Побудову не завершено.':conMsg(t);
+  else if(t.inputs){const bad=t.inputs.filter((x,i)=>!r.marks[i]);why=t.vals.every(v=>v.trim()==='')?'Відповіді немає.':`Помилка в ${bad.length>1?'полях':'полі'} ${bad.map(x=>x.l).join(', ')} (позначено червоним).`}
+  else why=t.sel===null?'Відповіді немає.':`Твоя відповідь: ${t.pics?'малюнок '+LAB[t.sel]:t.opts[t.sel]}.`;
+  return `<div class="fb ${g?'info':'no'}"><span class="ttl">${g?'Частково правильно. +'+baly(g):'Неправильно.'}</span>${why}<br><b>Правильно:</b> ${t.sol}</div><p class="note" style="margin:10px 0 0"><b>Як розв'язати:</b></p>${steps}`}
+function drawEx(){if(EX.done)return drawExRes();const t=EX.tasks[EX.i],box=$('ex'),last=EX.i===EX.tasks.length-1,lk=!!t.chk;
+  box.innerHTML=`<div class="exbar"><div class="exdots">${EX.tasks.map((x,i)=>`<button data-j="${i}" class="${i===EX.i?'cur':x.chk?(judge(x).ok?'okd':'nod'):ready(x)?'ans':''}" aria-label="Завдання ${i+1}">${i+1}</button>`).join('')}</div></div>`+
+    taskHTML(t,'e',lk,`${lk?exFbHTML(t):''}<div class="row-btns">${lk?'':'<button class="btn main" id="exChk">Відповісти</button>'}<button class="btn" id="exPrev" ${EX.i===0?'disabled':''}>← Назад</button>${!last?`<button class="btn${lk?' main':''}" id="exNext">Далі →</button>`:''}<button class="btn${last&&lk?' main':''}" id="exEnd">Здати роботу</button></div><div id="exFb"></div>`);
+  bindTask(box,t,'e',lk,drawEx);
+  const go=j=>{EX.i=j;drawEx();window.scrollTo(0,0)};
+  if($('exChk')){t.onChange=()=>{$('exChk').disabled=!ready(t)};$('exChk').disabled=!ready(t);
+    $('exChk').onclick=()=>{if(!ready(t))return;t.chk=true;t.solved=true;if(t.inputs)t.marks=judge(t).marks;if(t.opts&&!judge(t).ok)t.wrongSel=t.sel;drawEx()}}
+  box.querySelectorAll('.exdots button').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  $('exPrev').onclick=()=>go(EX.i-1);if($('exNext'))$('exNext').onclick=()=>go(EX.i+1);
+  $('exEnd').onclick=()=>{const left=EX.tasks.filter(x=>!x.chk).length;
+    if(left&&!$('exSure')){$('exFb').innerHTML=`<div class="fb info"><span class="ttl">Без відповіді ${left} ${plural(left,'завдання','завдання','завдань')}.</span>Здати все одно?<div class="row-btns"><button class="btn main" id="exSure">Так, здати</button></div></div>`;
+      $('exSure').onclick=exFinish;$('exFb').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    exFinish()}}
+function exFinish(){let total=0;EX.tasks.forEach(t=>{const r=judge(t);
+    if(t.inputs){t.got=r.ok?t.pts:(r.got>0&&t.pts>1?1:0);t.marks=r.marks}else t.got=r.ok?t.pts:0;
+    t.res=t.got===t.pts?'ok':t.got?'part':'no';total+=t.got});
+  EX.score=total;EX.done=true;EX.min=Math.max(1,Math.round((Date.now()-EX.t0)/60000));award(total,true);EX.mail=!TEACHER_EMAIL?'off':location.protocol==='file:'?'local':'sending';drawExRes();window.scrollTo(0,0);mailRes();sheetRes()}
+/* перевірка на вихід з тренажера під час тестування */
+const outTxt=()=>EX.out?`${EX.out} ${plural(EX.out,'раз','рази','разів')}, разом ${EX.outS} с`:'немає';
+let outAt=0;
+function exActive(){return EX&&!EX.done&&!$('p-ex').hidden}
+function goneOut(){if(!exActive()||outAt)return;outAt=Date.now()}
+function backIn(){if(!outAt)return;const sec=Math.max(1,Math.round((Date.now()-outAt)/1000));outAt=0;if(!EX||EX.done)return;EX.out++;EX.outS+=sec;
+  const w=$('outWarn');if(w)w.remove();$('ex').insertAdjacentHTML('afterbegin',`<div class="fb no" id="outWarn"><span class="ttl">Ти виходив(-ла) з тренажера: ${outTxt()}.</span>Під час тестування не відкривай інші програми й вкладки. Учитель побачить кількість виходів у результаті.</div>`);
+  $('ex').scrollIntoView({block:'start'})}
+document.addEventListener('visibilitychange',()=>{document.hidden?goneOut():backIn()});
+window.addEventListener('blur',goneOut);window.addEventListener('focus',backIn);
+window.addEventListener('beforeunload',e=>{if(exActive()){e.preventDefault();e.returnValue=''}});
+function sheetRes(){if(!SHEET_URL||location.protocol==='file:')return;const s=EX.score,bad=badList();
+  const head=['Дата','Учень','Клас','Бали (з 12)','Оцінка','Час, хв','Виходи з тренажера','Помилки',...EX.tasks.map((t,i)=>`№${i+1} ${TYP[t.type]}`)];
+  const row=[new Date().toLocaleString('uk-UA'),STUD.n,STUD.c||'',s,gradeOf(s),EX.min,outTxt(),bad.length?bad.join('; '):'немає',...EX.tasks.map(t=>`${t.got}/${t.pts}`)];
+  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sheet:TITLE,head,row})}).catch(()=>{})}catch(e){}}
+function revLine(t){if(t.res==='ok')return t.sol;
+  let mine;if(t.inputs)mine=t.inputs.map((x,j)=>x.l+' = '+(esc(t.vals[j].trim())||'—')).join('; ');
+  else if(t.pk)mine=t.selPts.length<t.pk.need?'побудову не завершено':conMsg(t);
+  else mine=t.sel===null?'—':t.pics?'малюнок '+LAB[t.sel]:t.opts[t.sel];
+  return `${BOARD?'Відповідь':'Твоя відповідь'}: ${mine}.<br>Правильно: ${t.sol}`}
+const gradeOf=s=>Math.max(1,s);
+function drawExRes(){const s=EX.score,grade=gradeOf(s);
+  const msg=grade>=10?'Тему засвоєно! Так тримати.':grade>=7?'Добрий результат. Потренуй завдання, де були помилки.':grade>=4?'Є над чим попрацювати: повтори Пояснення і пройди Тренування.':'Почни з Пояснення, а потім пройди Тренування з кроками.';
+  $('ex').innerHTML=`<div class="final">${STUD.n?`<p><b>${esc(STUD.n)}${STUD.c?', '+esc(STUD.c):''}</b></p>`:''}<div class="big">${s} / 12</div><p><b>Оцінка: ${grade} ${plural(grade,'бал','бали','балів')} з 12</b> · час ${EX.min} хв</p>${EX.out?`<p class="outw">Виходи з тренажера під час тесту: ${outTxt()}</p>`:''}<p>${msg}</p>
+  <div class="row-btns" style="justify-content:center">${BOARD?'':'<button class="btn main" id="exSend">Надіслати результат учителю</button>'}<button class="btn${BOARD?' main':''}" id="exAgain">Нове тестування</button></div>
+  ${BOARD?'':`<div id="mailSt">${mailStHTML()}</div>`}</div>
+  <h3>Розбір</h3><div class="review">${EX.tasks.map((t,i)=>`<div class="${t.res}"><b>${i+1}. ${TYP[t.type]}: ${t.got} з ${baly(t.pts)}</b>${revLine(t)}</div>`).join('')}</div>`;
+  $('exAgain').onclick=exIntro;if($('exSend'))$('exSend').onclick=()=>shareRes(s,grade)}
+function mailStHTML(){const m=EX.mail;
+  if(m==='sending')return '<p class="note">Надсилаю результат учителю…</p>';
+  if(m==='ok')return '<div class="fb ok"><span class="ttl">Результат автоматично надіслано вчителю.</span>Кнопкою вище можна ще й переслати його в месенджер.</div>';
+  if(m==='local')return '<div class="fb info"><span class="ttl">Тренажер відкрито як файл, тому автоматично результат не надсилається.</span>Він надсилається сам, коли тренажер відкрито за посиланням з інтернету. Зараз натисни «Надіслати результат учителю» і перешли його в Viber чи Telegram.</div>';
+  if(m==='activate')return '<div class="fb info"><span class="ttl">Пошту вчителя ще не активовано.</span>На неї надіслано лист з кнопкою «Activate Form». Після активації результати приходитимуть автоматично. Цей результат перешли кнопкою вище.</div>';
+  if(m==='fail')return '<div class="fb no"><span class="ttl">Не вдалося надіслати автоматично.</span>Натисни «Надіслати результат учителю» і перешли його в Viber чи Telegram.</div>';
+  return '<p class="note">Кнопка відкриє Viber, Telegram чи інший месенджер з готовим повідомленням. Обери чат учителя і надішли.</p>'}
+const badList=()=>EX.tasks.map((t,i)=>t.res!=='ok'?`№${i+1} ${TYP[t.type]} (${t.got}/${t.pts})`:'').filter(Boolean);
+async function mailRes(){if(EX.mail!=='sending')return;const s=EX.score,grade=gradeOf(s),bad=badList();
+  try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(TEACHER_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({_subject:`${TITLE}: ${STUD.n}${STUD.c?', '+STUD.c:''}, оцінка ${grade}`,_template:'table',_captcha:'false',
+        'Тема':`${TITLE}, 8 клас`,'Учень':STUD.n,'Клас':STUD.c||'—','Бали':`${s} з 12`,'Оцінка':`${grade} з 12`,'Помилки':bad.length?bad.join('; '):'немає','Час':`${EX.min} хв`,'Виходи з тренажера':outTxt(),'Дата':new Date().toLocaleString('uk-UA')})});
+    const j=await r.json().catch(()=>({}));EX.mail=(r.ok&&String(j.success)!=='false')?'ok':/activat/i.test(j.message||'')?'activate':'fail'}
+  catch(e){EX.mail='fail'}
+  if($('mailSt'))$('mailSt').innerHTML=mailStHTML()}
+function resText(s,grade){const d=new Date(),pad=n=>String(n).padStart(2,'0'),bad=badList();
+  return `Тестування «${TITLE}», 8 клас\nУчень: ${STUD.n||'—'}${STUD.c?', '+STUD.c:''}\nРезультат: ${s} з 12 балів, оцінка ${grade} з 12\n`+
+    (bad.length?`Помилки: ${bad.join('; ')}\n`:'Без помилок!\n')+`Виходи з тренажера: ${outTxt()}\nЧас: ${EX.min} хв, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+async function shareRes(s,grade){const text=resText(s,grade);
+  if(navigator.share){try{await navigator.share({title:'Результат тестування',text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Результат скопійовано. Встав його в чат учителя.')}
+  catch(e){window.prompt('Скопіюй цей текст і надішли вчителю:',text)}}
+exIntro();
+const LF={tasks:[],i:0};
+function lfMake(i){const t=LIFE[i]();Object.assign(t,{type:'app',lv:1,pts:2});t.text=FX(t.text);t.sol=FX(t.sol);t.steps=t.steps.map(FX);if(t.opts)t.opts=t.opts.map(FX);
+  return Object.assign(t,{hintN:0,wrong:0,solved:false,shown:false,sel:null,selPts:[],vals:t.inputs?t.inputs.map(()=>''):null,marks:null,fb:''})}
+LF.tasks=LIFE.map((_,i)=>lfMake(i));
+function lfDraw(){const box=$('lf'),t=LF.tasks[LF.i];
+  const steps=t.hintN?`<ol class="steps">${t.steps.slice(0,t.hintN).map((s,i)=>`<li><b>Крок ${i+1}.</b> ${s}</li>`).join('')}</ol>`:'';
+  box.innerHTML=`<div class="modes">${LF.tasks.map((x,i)=>`<button data-j="${i}" aria-pressed="${i===LF.i}">${i+1}. ${x.title}${x.solved&&!x.shown?' ✓':''}</button>`).join('')}</div>`+
+    taskHTML(t,'l',t.solved,`${steps}<div>${t.fb}</div><div class="row-btns" id="lfBtns"></div>`);
+  box.querySelectorAll('.modes [data-j]').forEach(b=>b.onclick=()=>{LF.i=+b.dataset.j;lfDraw();window.scrollTo(0,0)});
+  bindTask(box,t,'l',t.solved,lfDraw,lfCheck);
+  const B=$('lfBtns'),last=LF.i===LF.tasks.length-1;
+  B.innerHTML=(t.solved?'':`<button class="btn main" id="lfCheck">Перевірити</button>`+(t.hintN<t.steps.length?`<button class="btn hint" id="lfHint">Крок ${t.hintN+1} з ${t.steps.length}</button>`:'')+(BOARD||t.wrong>=2||t.hintN>=t.steps.length?`<button class="btn" id="lfShow">${BOARD?'Показати розв\'язання':'Показати відповідь'}</button>`:''))+
+    `<button class="btn" id="lfNew">Нові числа</button><button class="btn" id="lfPrev" ${LF.i===0?'disabled':''}>← Назад</button><button class="btn" id="lfNext" ${last?'disabled':''}>Вперед →</button>`;
+  if($('lfCheck')){$('lfCheck').onclick=lfCheck;t.onChange=()=>{$('lfCheck').disabled=!ready(t)};$('lfCheck').disabled=!ready(t)}
+  if($('lfHint'))$('lfHint').onclick=()=>{t.hintN++;lfDraw()};
+  if($('lfShow'))$('lfShow').onclick=()=>{t.solved=t.shown=true;t.hintN=t.steps.length;answerShow(t);t.fb=`<div class="fb info"><span class="ttl">Відповідь: ${t.sol}</span></div>`;lfDraw()};
+  $('lfNew').onclick=()=>{LF.tasks[LF.i]=lfMake(LF.i);lfDraw()};
+  $('lfPrev').onclick=()=>{if(LF.i>0){LF.i--;lfDraw();window.scrollTo(0,0)}};$('lfNext').onclick=()=>{if(!last){LF.i++;lfDraw();window.scrollTo(0,0)}}}
+function lfCheck(){const t=LF.tasks[LF.i];if(t.solved||!ready(t))return;const r=judge(t);if(t.inputs)t.marks=r.marks;
+  if(r.ok){t.solved=true;award(t.hintN||t.shown?1:2);t.hintN=t.steps.length;t.fb=`<div class="fb ok"><span class="ttl">${pick(['Чудово!','Правильно!','Так тримати!'])}</span>Ось розв'язання.</div>`}
+  else{t.wrong++;let msg=t.inputs?(t.vals.some(v=>v.trim()==='')?'Заповни всі поля.':'Перевір червоні поля.'):'Ця відповідь неправильна.';if(t.hintN<t.steps.length){t.hintN++;msg+=` Подивись крок ${t.hintN}.`}
+    if(t.opts){t.wrongSel=t.sel;t.sel=null}t.fb=`<div class="fb no"><span class="ttl">Ще не зовсім.</span>${msg}</div>`}
+  lfDraw()}
+
+lsDraw();
+try{const s=localStorage.getItem(KEY+'tab');if(s&&$(s))openTab($(s))}catch(e){}
+</script>
+</body>
+</html>
